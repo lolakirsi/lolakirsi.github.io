@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tee ümber Hiiumaa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b1320;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+      touch-action: none;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background: #1e293b;
+      overflow: hidden;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.85);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Ülemine inforiba (HUD) */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 10px 12px;
+      background: linear-gradient(to bottom, rgba(7, 13, 24, 0.92), rgba(7, 13, 24, 0));
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-box {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 5px 8px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .hud-label {
+      display: block;
+      font-size: 9px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    .hud-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    #hud-coins {
+      color: #fbbf24;
+    }
+
+    #route-banner {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 4px 10px;
+      letter-spacing: 0.25px;
+    }
+
+    /* Hoiatus-, pidurdus- ja lisaülesande riba */
+    #status-pill {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.94);
+      color: #ffffff;
+      border: 2px solid #fef08a;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 6;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    #status-pill.braking {
+      background: rgba(234, 88, 12, 0.94);
+      border-color: #ffffff;
+    }
+
+    #status-pill.stopped {
+      background: rgba(22, 163, 74, 0.94);
+      border-color: #bbf7d0;
+    }
+
+    #status-pill.quest {
+      background: rgba(30, 64, 175, 0.94);
+      border-color: #93c5fd;
+    }
+
+    /* Alumised puuteekraani nupud: Vasak | Paus | Heli | Parem */
+    #touch-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      pointer-events: auto;
+      height: 62px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.74);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .ctrl-dir {
+      flex: 1.3;
+    }
+
+    .ctrl-small {
+      flex: 0.72;
+      font-size: 19px;
+      background: rgba(30, 41, 59, 0.84);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+    }
+
+    .ctrl-sound {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.94);
+      background: rgba(37, 99, 235, 0.72);
+    }
+
+    .ctrl-small:active {
+      background: rgba(217, 119, 6, 0.72);
+      color: #ffffff;
+    }
+
+    /* Jala liikumise vihje all vasakul */
+    #walk-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 12px;
+      right: 128px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-align: center;
+      line-height: 1.3;
+      pointer-events: none;
+      z-index: 6;
+      display: none;
+    }
+
+    /* Menüüd ja teated (Overlay) */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 14, 26, 0.91);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    #overlay.hidden {
+      display: none;
+    }
+
+    #overlay-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    #overlay-title {
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fbbf24;
+      line-height: 1.2;
+    }
+
+    #overlay-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      max-width: 365px;
+    }
+
+    .route-list {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .sheep-tip {
+      margin-top: 8px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #fef08a;
+    }
+
+    #overlay-stats {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      width: 100%;
+      max-width: 300px;
+      display: none;
+    }
+
+    #overlay-stats p {
+      font-size: 14px;
+      margin: 4px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    #overlay-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      width: 100%;
+      max-width: 300px;
+      transition: transform 0.1s ease;
+    }
+
+    #overlay-btn:active {
+      transform: scale(0.96);
+    }
+
+    #secondary-btn {
+      margin-top: 9px;
+      background: rgba(255, 255, 255, 0.11);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      max-width: 300px;
+      display: none;
+    }
+
+    #secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hint-text {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Ülemine HUD -->
+    <div id="hud">
+      <div id="hud-row">
+        <div class="hud-box">
+          <span class="hud-label">Tase</span>
+          <span class="hud-value" id="hud-level">1 / 4</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label" id="hud-goal-label">Coinid</span>
+          <span class="hud-value" id="hud-coins">0 / 30</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">Skoor</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">Aeg</span>
+          <span class="hud-value" id="hud-time">00:00</span>
+        </div>
+      </div>
+      <div id="route-banner">1. etapp: Heltermaa → Kärdla</div>
+    </div>
+
+    <!-- Hoiatus- ja olekuriba -->
+    <div id="status-pill">🐑 SUUR LAMMAS TEEL! Pidurda!</div>
+
+    <!-- Puuteekraani juhtnupud: Vasak | Paus | Heli | Parem -->
+    <div id="touch-controls">
+      <button class="ctrl-btn ctrl-dir" id="btn-left" aria-label="Vasakule">◀</button>
+      <button class="ctrl-btn ctrl-small" id="btn-pause" aria-label="Paus">⏸</button>
+      <button class="ctrl-btn ctrl-small ctrl-sound" id="btn-sound" aria-label="Heli">🔊</button>
+      <button class="ctrl-btn ctrl-dir" id="btn-right" aria-label="Paremale">▶</button>
+    </div>
+
+    <!-- Jala kõndimise vihje -->
+    <div id="walk-hint">🚶 Liigu: lohista sõrmega (arvutis nooled / WASD)</div>
+
+    <!-- Algus / Paus / Taseme vahetus / Mäng läbi / Võit -->
+    <div id="overlay">
+      <div id="overlay-badge">Hiiumaa Seiklus</div>
+      <h1 id="overlay-title">Tee ümber Hiiumaa</h1>
+      <div id="overlay-desc">
+        Sõida autoga ümber Hiiumaa, kogu coine ja päästa pärast igat etappi jala kraavist loomi!
+        <div class="route-list">
+          <strong>1. tase:</strong> Heltermaa → Kärdla (30 coini) + päästa 3 lammast<br>
+          <strong>2. tase:</strong> Kärdla → Tahkuna → Kõpu (60 coini) + päästa 6 lehma<br>
+          <strong>3. tase:</strong> Kõpu → Sõru sadam (90 coini) + päästa 2 hobust<br>
+          <strong>4. tase:</strong> Sõru → Kassari → Heltermaa (120 coini) + suur hobune!
+        </div>
+        <div class="sheep-tip">
+          🐑 <strong>Suur lammas teel:</strong> Pidurda (hoia näppu ekraanil / <strong>↓</strong> / <strong>S</strong>). Üle sõites kaotad <strong>10 coini</strong>.<br>
+          💥 <strong>Avarii korral:</strong> Saad jätkata samast kohast, kaotades pooled punktid!
+        </div>
+      </div>
+      <div id="overlay-stats">
+        <p><span>Etapi coinid:</span> <strong id="stat-level-pts">0 / 30</strong></p>
+        <p><span>Koguskoor:</span> <strong id="stat-score">0</strong></p>
+        <p><span>Aeg:</span> <strong id="stat-time">00:00</strong></p>
+      </div>
+      <button id="overlay-btn">Alusta sõitu</button>
+      <button id="secondary-btn">Alusta taset uuesti</button>
+      <p class="hint-text">🔊 Heliefektid on sisse lülitatud (saad all nupust muuta).</p>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // HUD elemendid
+    const hudLevel = document.getElementById("hud-level");
+    const hudGoalLabel = document.getElementById("hud-goal-label");
+    const hudCoins = document.getElementById("hud-coins");
+    const hudScore = document.getElementById("hud-score");
+    const hudTime = document.getElementById("hud-time");
+    const routeBanner = document.getElementById("route-banner");
+    const statusPill = document.getElementById("status-pill");
+    const touchControls = document.getElementById("touch-controls");
+    const walkHint = document.getElementById("walk-hint");
+
+    // Overlay elemendid
+    const overlay = document.getElementById("overlay");
+    const overlayBadge = document.getElementById("overlay-badge");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlayDesc = document.getElementById("overlay-desc");
+    const overlayStats = document.getElementById("overlay-stats");
+    const statLevelPts = document.getElementById("stat-level-pts");
+    const statScore = document.getElementById("stat-score");
+    const statTime = document.getElementById("stat-time");
+    const overlayBtn = document.getElementById("overlay-btn");
+    const secondaryBtn = document.getElementById("secondary-btn");
+
+    // Juhtnupud
+    const btnLeft = document.getElementById("btn-left");
+    const btnRight = document.getElementById("btn-right");
+    const btnPause = document.getElementById("btn-pause");
+    const btnSound = document.getElementById("btn-sound");
+
+    // =========================================================
+    // HELIEFEKTIDE MOOTOR (Web Audio API - töötab ilma väliste failideta)
+    // =========================================================
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let soundEnabled = true;
+    let lastBrakeSoundTime = 0;
+    let lastPullSoundTime = 0;
+    let lastStepSoundTime = 0;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+
+          // Loo korduvkasutatav valge müra puhver (avarii, pidur, tuul)
+          const bufferSize = audioCtx.sampleRate * 1.2;
+          noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, endFreq, duration, type = "sine", volume = 0.14, delay = 0) {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      try {
+        const now = ctxA.currentTime + delay;
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playNoise(duration, filterType, filterFreq, endFilterFreq, volume = 0.18, delay = 0) {
+      const ctxA = ensureAudio();
+      if (!ctxA || !noiseBuffer) return;
+      try {
+        const now = ctxA.currentTime + delay;
+        const src = ctxA.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const filter = ctxA.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, now);
+        if (endFilterFreq && endFilterFreq !== filterFreq) {
+          filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFilterFreq), now + duration);
+        }
+
+        const gain = ctxA.createGain();
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxA.destination);
+        src.start(now);
+        src.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click() {
+        playTone(540, 680, 0.06, "triangle", 0.1);
+      },
+      laneSwitch() {
+        playTone(170, 290, 0.09, "sine", 0.09);
+        playNoise(0.07, "bandpass", 900, 1400, 0.05);
+      },
+      coin() {
+        playTone(987.77, 987.77, 0.07, "sine", 0.14, 0);
+        playTone(1318.51, 1318.51, 0.16, "sine", 0.14, 0.065);
+      },
+      brake() {
+        const now = performance.now();
+        if (now - lastBrakeSoundTime < 220) return;
+        lastBrakeSoundTime = now;
+        playNoise(0.16, "bandpass", 1500, 950, 0.07);
+        playTone(620, 420, 0.14, "sawtooth", 0.03);
+      },
+      sheepBaa(pitch = 1) {
+        const ctxA = ensureAudio();
+        if (!ctxA) return;
+        try {
+          const now = ctxA.currentTime;
+          const dur = 0.44;
+          const osc = ctxA.createOscillator();
+          const lfo = ctxA.createOscillator();
+          const lfoGain = ctxA.createGain();
+          const filter = ctxA.createBiquadFilter();
+          const gain = ctxA.createGain();
+
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(215 * pitch, now);
+          osc.frequency.linearRampToValueAtTime(195 * pitch, now + dur * 0.6);
+          osc.frequency.linearRampToValueAtTime(175 * pitch, now + dur);
+
+          // Lamba hääle värin (vibrato)
+          lfo.frequency.setValueAtTime(26, now);
+          lfoGain.gain.setValueAtTime(14 * pitch, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(750, now);
+          filter.Q.setValueAtTime(2.5, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+          gain.gain.setValueAtTime(0.12, now + dur - 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctxA.destination);
+
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + dur + 0.02);
+          lfo.stop(now + dur + 0.02);
+        } catch (e) {}
+      },
+      cowMoo() {
+        playTone(135, 118, 0.55, "sawtooth", 0.11, 0);
+        playTone(270, 236, 0.55, "triangle", 0.06, 0);
+      },
+      horseNeigh() {
+        playTone(580, 740, 0.14, "sawtooth", 0.09, 0);
+        playTone(720, 460, 0.24, "sawtooth", 0.09, 0.13);
+        playTone(460, 310, 0.22, "triangle", 0.09, 0.35);
+      },
+      sheepSafe() {
+        playTone(523.25, 523.25, 0.1, "triangle", 0.13, 0);
+        playTone(659.25, 659.25, 0.1, "triangle", 0.13, 0.09);
+        playTone(783.99, 783.99, 0.2, "triangle", 0.15, 0.18);
+      },
+      sheepHit() {
+        this.sheepBaa(1.25);
+        playNoise(0.22, "lowpass", 500, 120, 0.22, 0);
+        playTone(320, 140, 0.32, "sawtooth", 0.13, 0.08);
+      },
+      crash() {
+        playNoise(0.55, "lowpass", 1100, 90, 0.32, 0);
+        playTone(150, 36, 0.48, "sawtooth", 0.22, 0);
+        playTone(95, 28, 0.52, "square", 0.14, 0.03);
+      },
+      revive() {
+        playTone(330, 660, 0.28, "triangle", 0.14, 0);
+        playTone(495, 990, 0.3, "sine", 0.12, 0.1);
+      },
+      step() {
+        const now = performance.now();
+        if (now - lastStepSoundTime < 230) return;
+        lastStepSoundTime = now;
+        playNoise(0.045, "bandpass", 650, 350, 0.045);
+      },
+      ropePickup() {
+        playTone(587.33, 587.33, 0.09, "triangle", 0.15, 0);
+        playTone(783.99, 783.99, 0.09, "triangle", 0.15, 0.08);
+        playTone(1046.5, 1046.5, 0.22, "sine", 0.16, 0.16);
+      },
+      pullTick() {
+        const now = performance.now();
+        if (now - lastPullSoundTime < 150) return;
+        lastPullSoundTime = now;
+        playTone(220, 310, 0.08, "triangle", 0.08);
+      },
+      animalRescued(type) {
+        if (type === "sheep") this.sheepBaa(1.1);
+        else if (type === "cow") this.cowMoo();
+        else if (type === "horse" || type === "giant_horse") this.horseNeigh();
+
+        playTone(523.25, 523.25, 0.1, "sine", 0.13, 0.05);
+        playTone(659.25, 659.25, 0.1, "sine", 0.13, 0.14);
+        playTone(1046.5, 1046.5, 0.24, "sine", 0.15, 0.23);
+      },
+      levelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, n, idx === 3 ? 0.34 : 0.13, "triangle", 0.15, idx * 0.11);
+        });
+      },
+      flyMagic() {
+        this.horseNeigh();
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
+        notes.forEach((n, idx) => {
+          playTone(n, n * 1.03, 0.35, "sine", 0.12, 0.1 + idx * 0.12);
+        });
+        playNoise(1.4, "bandpass", 500, 1400, 0.09, 0.15);
+      },
+      winFanfare() {
+        const melody = [
+          { f: 523.25, d: 0.14, t: 0 },
+          { f: 659.25, d: 0.14, t: 0.14 },
+          { f: 783.99, d: 0.14, t: 0.28 },
+          { f: 1046.5, d: 0.28, t: 0.42 },
+          { f: 783.99, d: 0.14, t: 0.72 },
+          { f: 1046.5, d: 0.48, t: 0.88 }
+        ];
+        melody.forEach((m) => {
+          playTone(m.f, m.f, m.d, "triangle", 0.16, m.t);
+          playTone(m.f * 0.5, m.f * 0.5, m.d, "sine", 0.1, m.t);
+        });
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      btnSound.textContent = soundEnabled ? "🔊" : "🔇";
+      btnSound.style.opacity = soundEnabled ? "1" : "0.65";
+      if (soundEnabled) {
+        ensureAudio();
+        SFX.click();
+      }
+    }
+
+    // =========================================================
+    // 4 HIIUMAA ETAPI SEADED
+    // =========================================================
+    const LEVEL_CONFIG = {
+      1: {
+        name: "1. etapp: Heltermaa → Kärdla",
+        shortName: "Heltermaa → Kärdla",
+        goalCoins: 30,
+        roadSpeed: 370,
+        obstacleInterval: 1.08,
+        coinInterval: 0.44,
+        sheepInterval: 11.5,
+        maxObstaclesPerWave: 2,
+        landColor: "#166534",
+        seaColor: "#0284c7",
+        questAnimal: "sheep",
+        questCount: 3,
+        questTitle: "1. lisaülesanne: 3 lammast kraavis!",
+        questSuccess: "Päästsid kõik 3 lammast kraavist välja!"
+      },
+      2: {
+        name: "2. etapp: Kärdla → Tahkuna → Kõpu",
+        shortName: "Kärdla → Tahkuna → Kõpu",
+        goalCoins: 60,
+        roadSpeed: 465,
+        obstacleInterval: 0.85,
+        coinInterval: 0.36,
+        sheepInterval: 10.5,
+        maxObstaclesPerWave: 2,
+        landColor: "#14532d",
+        seaColor: "#0369a1",
+        questAnimal: "cow",
+        questCount: 6,
+        questTitle: "2. lisaülesanne: 6 lehma kraavis!",
+        questSuccess: "Päästsid kõik 6 lehma kraavist välja!"
+      },
+      3: {
+        name: "3. etapp: Kõpu → Sõru sadam",
+        shortName: "Kõpu → Sõru sadam",
+        goalCoins: 90,
+        roadSpeed: 555,
+        obstacleInterval: 0.70,
+        coinInterval: 0.30,
+        sheepInterval: 9.8,
+        maxObstaclesPerWave: 3,
+        landColor: "#1e4620",
+        seaColor: "#0e7490",
+        questAnimal: "horse",
+        questCount: 2,
+        questTitle: "3. lisaülesanne: 2 hobust kraavis!",
+        questSuccess: "Päästsid mõlemad hobused kraavist välja!"
+      },
+      4: {
+        name: "4. etapp: Sõru → Kassari → Heltermaa",
+        shortName: "Sõru → Kassari → Heltermaa",
+        goalCoins: 120,
+        roadSpeed: 640,
+        obstacleInterval: 0.58,
+        coinInterval: 0.25,
+        sheepInterval: 9.2,
+        maxObstaclesPerWave: 3,
+        landColor: "#3f6212",
+        seaColor: "#1d4ed8",
+        questAnimal: "giant_horse",
+        questCount: 1,
+        questTitle: "4. lisaülesanne: Suur hobune kraavis!",
+        questSuccess: "Päästsid suure hobuse ja lendasid temaga minema!"
+      }
+    };
+
+    const TOTAL_LEVELS = 4;
+
+    // Mängu seisundid: START, PLAYING, STOPPING_FOR_QUEST, SIDEQUEST, FLYING_AWAY, PAUSED, LEVEL_UP, GAME_OVER, WIN
+    let state = "START";
+    let previousActiveState = "PLAYING";
+    let level = 1;
+    let levelCoins = 0;
+    let score = 0;
+    let elapsedTime = 0;
+
+    let levelStartScore = 0;
+    let levelStartTime = 0;
+
+    // Ekraani ja tee mõõdud
+    let W = 0;
+    let H = 0;
+    let roadLeft = 0;
+    let roadWidth = 0;
+    let laneWidth = 0;
+    const LANE_COUNT = 4;
+
+    // Mängija auto
+    const player = {
+      lane: 1,
+      x: 0,
+      targetX: 0,
+      y: 0,
+      width: 44,
+      height: 78,
+      tilt: 0
+    };
+
+    // Liikumise, pidurdamise ja haavamatuse olek
+    let currentSpeed = 0;
+    let keyBraking = false;
+    let touchBraking = false;
+    let touchBrakeDelayTimer = null;
+    let invulnerableTimer = 0;
+
+    // Sõidu objektid ja maastik
+    let obstacles = [];
+    let coins = [];
+    let particles = [];
+    let scenery = [];
+    let bigSheep = null;
+    let penaltyNoticeTimer = 0;
+    let roadOffset = 0;
+    let waveOffset = 0;
+    let windmillAngle = 0;
+    let obstacleTimer = 0;
+    let coinTimer = 0;
+    let sceneryTimer = 0;
+    let sheepTimer = 6.5;
+    let lastTimestamp = 0;
+    let lastSafeLane = 1;
+
+    // =========================================================
+    // LISAÜLESANDE (SIDEQUEST) & FREE POV JALA LIIKUMISE OLEK
+    // =========================================================
+    const hero = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      speed: 195,
+      walkCycle: 0,
+      facing: 1,
+      hasRope: false,
+      mounted: false
+    };
+
+    let questDitch = { x: 0, width: 54 };
+    let questRope = { x: 0, y: 0, collected: false, pulse: 0 };
+    let questAnimals = [];
+    let questBushes = [];
+    let questFinishTimer = 0;
+    let questBannerFlash = 0;
+    let questMessage = "";
+
+    // Lendamise finaali olek
+    let flyHorse = { x: 0, y: 0, vx: 0, vy: 0, wingPhase: 0 };
+    let flyClouds = [];
+    let flyTimer = 0;
+
+    // Klahvid ja puutejuhtimine jala liikumiseks
+    const keysDown = {};
+    let joyActive = false;
+    let joyOriginX = 0;
+    let joyOriginY = 0;
+    let joyCurrX = 0;
+    let joyCurrY = 0;
+
+    function isBraking() {
+      return keyBraking || touchBraking;
+    }
+
+    function getCurrentZone() {
+      if (level === 1) {
+        return { banner: "1. etapp: Heltermaa → Kärdla", lighthouse: null, sign: "KÄRDLA" };
+      }
+      if (level === 2) {
+        if (levelCoins < 30) {
+          return { banner: "2. etapp: Kärdla → Tahkuna (Tahkuna tuletorn)", lighthouse: "tahkuna", sign: "TAHKUNA" };
+        } else {
+          return { banner: "2. etapp: Tahkuna → Kõpu (Kõpu tuletorn)", lighthouse: "kopu", sign: "KÕPU" };
+        }
+      }
+      if (level === 3) {
+        if (levelCoins < 30) {
+          return { banner: "3. etapp: Kõpu tuletorn → Sõru sadam", lighthouse: "kopu", sign: "KÕPU / SÕRU" };
+        } else {
+          return { banner: "3. etapp: Kõpu → Sõru sadam", lighthouse: null, sign: "SÕRU SADAM" };
+        }
+      }
+      return { banner: "4. etapp: Sõru → Kassari → Heltermaa", lighthouse: null, sign: "KASSARI" };
+    }
+
+    function resize() {
+      const container = document.getElementById("game-container");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = container.clientWidth;
+      H = container.clientHeight;
+
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (state === "SIDEQUEST" || state === "FLYING_AWAY") {
+        roadWidth = Math.min(W * 0.44, 210);
+        roadLeft = Math.max(46, W * 0.16);
+      } else {
+        roadWidth = Math.min(W * 0.74, 380);
+        roadLeft = (W - roadWidth) / 2;
+      }
+      laneWidth = roadWidth / LANE_COUNT;
+
+      player.width = Math.min(laneWidth * 0.6, 45);
+      player.height = player.width * 1.72;
+      player.y = H - player.height - 106;
+      player.targetX = getLaneCenter(player.lane);
+      if (state === "START") {
+        player.x = player.targetX;
+      }
+    }
+
+    function getLaneCenter(laneIndex) {
+      return roadLeft + laneIndex * laneWidth + laneWidth / 2;
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateControlsVisibility() {
+      if (state === "SIDEQUEST" || state === "FLYING_AWAY") {
+        btnLeft.style.display = "none";
+        btnRight.style.display = "none";
+        touchControls.style.justifyContent = "flex-end";
+        btnPause.style.flex = "0 0 50px";
+        btnPause.style.height = "48px";
+        btnSound.style.flex = "0 0 50px";
+        btnSound.style.height = "48px";
+        walkHint.style.display = state === "SIDEQUEST" ? "block" : "none";
+      } else {
+        btnLeft.style.display = "flex";
+        btnRight.style.display = "flex";
+        touchControls.style.justifyContent = "space-between";
+        btnPause.style.flex = "0.72";
+        btnPause.style.height = "62px";
+        btnSound.style.flex = "0.72";
+        btnSound.style.height = "62px";
+        walkHint.style.display = "none";
+      }
+    }
+
+    function updateHUD() {
+      const cfg = LEVEL_CONFIG[level];
+      const zone = getCurrentZone();
+      hudLevel.textContent = `${level} / ${TOTAL_LEVELS}`;
+
+      if (state === "SIDEQUEST" || state === "FLYING_AWAY") {
+        const rescued = questAnimals.filter((a) => a.rescued).length;
+        hudGoalLabel.textContent = "Päästetud";
+        hudCoins.textContent = `${rescued} / ${cfg.questCount}`;
+        routeBanner.textContent = cfg.questTitle;
+      } else {
+        hudGoalLabel.textContent = "Coinid";
+        hudCoins.textContent = `${levelCoins} / ${cfg.goalCoins}`;
+        routeBanner.textContent = zone.banner;
+      }
+
+      hudScore.textContent = score;
+      hudTime.textContent = formatTime(elapsedTime);
+      btnPause.textContent = state === "PAUSED" ? "▶" : "⏸";
+      updateControlsVisibility();
+    }
+
+    function updateStatusPill() {
+      if (state === "STOPPING_FOR_QUEST") {
+        statusPill.style.display = "block";
+        statusPill.className = "stopped";
+        statusPill.textContent = "🛑 Etapp tehtud! Auto peatub...";
+        return;
+      }
+
+      if (state === "SIDEQUEST") {
+        statusPill.style.display = "block";
+        if (questBannerFlash > 0 && questMessage) {
+          statusPill.className = "stopped";
+          statusPill.textContent = questMessage;
+        } else if (!hero.hasRope) {
+          statusPill.className = "quest";
+          statusPill.textContent = "🪢 1. Otsi jala üles nöör!";
+        } else {
+          const leftCount = questAnimals.filter((a) => !a.rescued).length;
+          statusPill.className = "stopped";
+          statusPill.textContent =
+            leftCount > 0
+              ? `🪢 Nöör käes! Tõmba loomad kraavist välja (${leftCount} jäänud)`
+              : "🎉 Kõik loomad on kraavist päästetud!";
+        }
+        return;
+      }
+
+      if (state === "FLYING_AWAY") {
+        statusPill.style.display = "block";
+        statusPill.className = "stopped";
+        statusPill.textContent = "🪽 Lendad suure hobusega üle Hiiumaa!";
+        return;
+      }
+
+      if (state !== "PLAYING") {
+        statusPill.style.display = "none";
+        return;
+      }
+
+      if (penaltyNoticeTimer > 0) {
+        statusPill.style.display = "block";
+        statusPill.className = "";
+        statusPill.textContent = "🐑 Sõitsid lambale otsa! -10 coini!";
+        return;
+      }
+
+      if (invulnerableTimer > 0) {
+        statusPill.style.display = "block";
+        statusPill.className = "quest";
+        statusPill.textContent = "🛡️ Jätkad samast kohast! Sõida edasi!";
+        return;
+      }
+
+      if (bigSheep && !bigSheep.cleared && !bigSheep.hit) {
+        statusPill.style.display = "block";
+        if (currentSpeed < 20) {
+          statusPill.className = "stopped";
+          statusPill.textContent = "🐑 Auto seisab! Lammas läheb üle tee...";
+        } else if (isBraking()) {
+          statusPill.className = "braking";
+          statusPill.textContent = "🛑 PIDURDAD... Hoia kuni auto seisab!";
+        } else {
+          statusPill.className = "";
+          statusPill.textContent = "🐑 SUUR LAMMAS TEEL! Pidurda (hoia näppu / ↓ / S)";
+        }
+      } else if (isBraking()) {
+        statusPill.style.display = "block";
+        statusPill.className = currentSpeed < 20 ? "stopped" : "braking";
+        statusPill.textContent = currentSpeed < 20 ? "🛑 Auto seisab" : "🛑 Pidurdad...";
+      } else {
+        statusPill.style.display = "none";
+      }
+    }
+
+    function initScenery() {
+      scenery = [];
+      for (let y = 40; y < H; y += 95) {
+        spawnSceneryItem(y);
+      }
+    }
+
+    function spawnSceneryItem(yPos = -80) {
+      const zone = getCurrentZone();
+      const leftMargin = roadLeft;
+      const rightMargin = W - (roadLeft + roadWidth);
+
+      if (leftMargin > 22 && Math.random() < 0.5) {
+        scenery.push({
+          side: "sea",
+          type: Math.random() < 0.65 ? "boat" : "rock",
+          x: leftMargin * (0.22 + Math.random() * 0.45),
+          y: yPos
+        });
+      }
+
+      if (rightMargin > 22) {
+        const roll = Math.random();
+        let type = "sheep";
+
+        if (zone.lighthouse && roll < 0.22) {
+          type = zone.lighthouse;
+        } else if (roll < 0.40) {
+          type = "windmill";
+        } else if (roll < 0.58) {
+          type = "sheep";
+        } else if (roll < 0.74) {
+          type = "horse";
+        } else if (roll < 0.89) {
+          type = "cow";
+        } else {
+          type = "sign";
+        }
+
+        scenery.push({
+          side: "land",
+          type,
+          x: roadLeft + roadWidth + rightMargin * (0.34 + Math.random() * 0.46),
+          y: yPos,
+          signText: zone.sign
+        });
+      }
+    }
+
+    function resetWholeGame() {
+      level = 1;
+      score = 0;
+      elapsedTime = 0;
+      levelStartScore = 0;
+      levelStartTime = 0;
+      startLevel(1, false);
+    }
+
+    function startLevel(lvl, isRetry = false) {
+      level = lvl;
+      if (isRetry) {
+        score = levelStartScore;
+        elapsedTime = levelStartTime;
+      } else {
+        levelStartScore = score;
+        levelStartTime = elapsedTime;
+      }
+
+      state = "PLAYING";
+      resize();
+
+      const cfg = LEVEL_CONFIG[level];
+      levelCoins = 0;
+      obstacles = [];
+      coins = [];
+      particles = [];
+      bigSheep = null;
+      penaltyNoticeTimer = 0;
+      invulnerableTimer = 0;
+      keyBraking = false;
+      touchBraking = false;
+      joyActive = false;
+      currentSpeed = cfg.roadSpeed * 0.75;
+
+      obstacleTimer = 0.65;
+      coinTimer = 0.25;
+      sceneryTimer = 0.15;
+      sheepTimer = 5.5 + Math.random() * 2.5;
+      lastSafeLane = 1;
+
+      player.lane = 1;
+      player.targetX = getLaneCenter(player.lane);
+      player.x = player.targetX;
+      player.tilt = 0;
+
+      initScenery();
+      overlay.classList.add("hidden");
+      secondaryBtn.style.display = "none";
+      SFX.click();
+      updateHUD();
+      updateStatusPill();
+    }
+
+    function continueWithHalfPoints() {
+      score = Math.floor(score / 2);
+      levelCoins = Math.floor(levelCoins / 2);
+      obstacles = [];
+      bigSheep = null;
+      penaltyNoticeTimer = 0;
+      invulnerableTimer = 2.6;
+      keyBraking = false;
+      touchBraking = false;
+      currentSpeed = LEVEL_CONFIG[level].roadSpeed * 0.65;
+      obstacleTimer = 1.4;
+
+      state = "PLAYING";
+      overlay.classList.add("hidden");
+      secondaryBtn.style.display = "none";
+      lastTimestamp = performance.now();
+      SFX.revive();
+      spawnParticles(player.x, player.y, "#38bdf8");
+      updateHUD();
+      updateStatusPill();
+    }
+
+    // =========================================================
+    // LISAÜLESANDE (SIDEQUEST) KÄIVITAMINE PÄRAST ETAPPI
+    // =========================================================
+    function startSidequest() {
+      state = "SIDEQUEST";
+      resize();
+      keyBraking = false;
+      touchBraking = false;
+      joyActive = false;
+      obstacles = [];
+      coins = [];
+      bigSheep = null;
+
+      const cfg = LEVEL_CONFIG[level];
+
+      player.lane = 3;
+      player.x = getLaneCenter(3);
+      player.targetX = player.x;
+      player.y = H * 0.62;
+      player.tilt = 0;
+
+      questDitch = {
+        x: roadLeft + roadWidth + 14,
+        width: Math.min(54, W * 0.13)
+      };
+
+      hero.x = roadLeft + roadWidth + 4;
+      hero.y = player.y;
+      hero.vx = 0;
+      hero.vy = 0;
+      hero.walkCycle = 0;
+      hero.facing = 1;
+      hero.hasRope = false;
+      hero.mounted = false;
+
+      const ditchRight = questDitch.x + questDitch.width;
+      const meadowWidth = Math.max(80, W - ditchRight - 24);
+      const ropeSpots = {
+        1: { x: ditchRight + meadowWidth * 0.68, y: H * 0.25 },
+        2: { x: Math.max(24, roadLeft * 0.45), y: H * 0.28 },
+        3: { x: ditchRight + meadowWidth * 0.65, y: H * 0.76 },
+        4: { x: Math.max(24, roadLeft * 0.48), y: H * 0.72 }
+      };
+      const spot = ropeSpots[level] || { x: ditchRight + 50, y: H * 0.3 };
+      questRope = {
+        x: Math.min(W - 28, Math.max(24, spot.x)),
+        y: Math.min(H - 95, Math.max(115, spot.y)),
+        collected: false,
+        pulse: 0
+      };
+
+      questAnimals = [];
+      const count = cfg.questCount;
+      const topBound = 135;
+      const bottomBound = H - 115;
+      const span = Math.max(120, bottomBound - topBound);
+
+      for (let i = 0; i < count; i++) {
+        const frac = count === 1 ? 0.46 : (i + 0.5) / count;
+        const ay = topBound + frac * span;
+        questAnimals.push({
+          type: cfg.questAnimal,
+          x: questDitch.x + questDitch.width * 0.5,
+          y: ay,
+          targetX: ditchRight + 28 + (i % 2) * 20,
+          rescued: false,
+          pullProgress: 0,
+          bob: Math.random() * Math.PI * 2
+        });
+      }
+
+      questBushes = [];
+      for (let i = 0; i < 6; i++) {
+        questBushes.push({
+          x: ditchRight + 22 + Math.random() * Math.max(30, meadowWidth - 36),
+          y: 120 + Math.random() * (H - 220),
+          r: 10 + Math.random() * 6
+        });
+      }
+
+      questFinishTimer = 0;
+      questBannerFlash = 2.6;
+      questMessage = "🚶 Mehike tuli välja! Otsi nöör üles!";
+      updateHUD();
+      updateStatusPill();
+    }
+
+    function togglePause() {
+      if (state === "PLAYING" || state === "SIDEQUEST") {
+        previousActiveState = state;
+        keyBraking = false;
+        touchBraking = false;
+        joyActive = false;
+        state = "PAUSED";
+        SFX.click();
+        updateHUD();
+        updateStatusPill();
+        const zone = getCurrentZone();
+        const descText =
+          previousActiveState === "SIDEQUEST"
+            ? `${LEVEL_CONFIG[level].questTitle}<br>Otsi nöör üles ja tõmba loomad kraavist välja.`
+            : `${zone.banner}<br>Vajuta allolevat nuppu, et sõitu jätkata.`;
+
+        showOverlay(
+          "Tee ümber Hiiumaa",
+          "Mäng on pausil",
+          descText,
+          "Jätka mängu",
+          true,
+          "#fbbf24",
+          "Alusta seda taset uuesti"
+        );
+      } else if (state === "PAUSED") {
+        state = previousActiveState;
+        overlay.classList.add("hidden");
+        secondaryBtn.style.display = "none";
+        lastTimestamp = performance.now();
+        SFX.click();
+        updateHUD();
+        updateStatusPill();
+      }
+    }
+
+    function showOverlay(badge, title, desc, btnText, showStats = false, titleColor = "#fbbf24", secBtnText = "") {
+      const cfg = LEVEL_CONFIG[level];
+      overlayBadge.textContent = badge;
+      overlayTitle.textContent = title;
+      overlayTitle.style.color = titleColor;
+      overlayDesc.innerHTML = desc;
+      overlayBtn.textContent = btnText;
+
+      if (showStats) {
+        statLevelPts.textContent = `${levelCoins} / ${cfg.goalCoins}`;
+        statScore.textContent = score;
+        statTime.textContent = formatTime(elapsedTime);
+        overlayStats.style.display = "block";
+      } else {
+        overlayStats.style.display = "none";
+      }
+
+      if (secBtnText) {
+        secondaryBtn.textContent = secBtnText;
+        secondaryBtn.style.display = "block";
+      } else {
+        secondaryBtn.style.display = "none";
+      }
+
+      overlay.classList.remove("hidden");
+    }
+
+    function moveLeft() {
+      if (state !== "PLAYING") return;
+      if (player.lane > 0) {
+        player.lane--;
+        player.targetX = getLaneCenter(player.lane);
+        SFX.laneSwitch();
+      }
+    }
+
+    function moveRight() {
+      if (state !== "PLAYING") return;
+      if (player.lane < LANE_COUNT - 1) {
+        player.lane++;
+        player.targetX = getLaneCenter(player.lane);
+        SFX.laneSwitch();
+      }
+    }
+
+    function spawnBigSheep() {
+      if (bigSheep) return;
+      bigSheep = {
+        x: roadLeft + roadWidth * 0.5,
+        y: -75,
+        width: roadWidth * 0.78,
+        height: 54,
+        walkPhase: 0,
+        clearing: false,
+        cleared: false,
+        hit: false
+      };
+      obstacleTimer = Math.max(obstacleTimer, 1.8);
+      SFX.sheepBaa(0.95);
+    }
+
+    function spawnObstacleWave() {
+      if (bigSheep || state !== "PLAYING") return;
+
+      const cfg = LEVEL_CONFIG[level];
+      const count = 1 + Math.floor(Math.random() * cfg.maxObstaclesPerWave);
+
+      const possibleSafe = [lastSafeLane];
+      if (lastSafeLane > 0) possibleSafe.push(lastSafeLane - 1);
+      if (lastSafeLane < LANE_COUNT - 1) possibleSafe.push(lastSafeLane + 1);
+      const guaranteedSafeLane = possibleSafe[Math.floor(Math.random() * possibleSafe.length)];
+      lastSafeLane = guaranteedSafeLane;
+
+      const candidateLanes = [0, 1, 2, 3].filter((l) => l !== guaranteedSafeLane);
+      for (let i = candidateLanes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidateLanes[i], candidateLanes[j]] = [candidateLanes[j], candidateLanes[i]];
+      }
+
+      const chosen = candidateLanes.slice(0, Math.min(count, LANE_COUNT - 1));
+      const colors = ["#ef4444", "#f97316", "#a855f7", "#e11d48", "#eab308"];
+
+      for (const lane of chosen) {
+        const isCone = Math.random() < 0.28;
+        const w = isCone ? laneWidth * 0.42 : Math.min(laneWidth * 0.58, 44);
+        const h = isCone ? w : w * 1.65;
+
+        obstacles.push({
+          lane,
+          x: getLaneCenter(lane),
+          y: -h - Math.random() * 20,
+          width: w,
+          height: h,
+          type: isCone ? "cone" : "car",
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function spawnCoin() {
+      if (bigSheep || state !== "PLAYING") return;
+
+      const lane = Math.floor(Math.random() * LANE_COUNT);
+      const x = getLaneCenter(lane);
+      const streak = Math.random() < 0.35 ? (level >= 3 ? 3 : 2) : 1;
+
+      for (let s = 0; s < streak; s++) {
+        const y = -30 - s * 46;
+        const blocked = obstacles.some(
+          (obs) => obs.lane === lane && Math.abs(obs.y - y) < 115
+        );
+        if (blocked) break;
+
+        coins.push({
+          lane,
+          x,
+          y,
+          radius: Math.min(laneWidth * 0.21, 15),
+          spin: Math.random() * Math.PI * 2 + s * 0.4
+        });
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 55 + Math.random() * 90;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.42,
+          maxLife: 0.42,
+          color
+        });
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    // =========================================================
+    // PEAMINE UUENDUSTSÜKKEL
+    // =========================================================
+    function update(dt) {
+      windmillAngle += dt * 1.8;
+      updateParticles(dt);
+
+      if (state === "STOPPING_FOR_QUEST") {
+        elapsedTime += dt;
+        currentSpeed = Math.max(0, currentSpeed - 650 * dt);
+        roadOffset = (roadOffset + currentSpeed * dt) % 60;
+        waveOffset = (waveOffset + currentSpeed * 0.45 * dt) % 80;
+
+        player.lane = 3;
+        player.targetX = getLaneCenter(3);
+        const diff = player.targetX - player.x;
+        player.x += diff * Math.min(1, dt * 8);
+        player.tilt = Math.max(-0.15, Math.min(0.15, diff * 0.003));
+
+        for (let i = scenery.length - 1; i >= 0; i--) {
+          scenery[i].y += currentSpeed * dt;
+          if (scenery[i].y > H + 100) scenery.splice(i, 1);
+        }
+
+        if (currentSpeed <= 2) {
+          player.tilt = 0;
+          startSidequest();
+        }
+        updateHUD();
+        updateStatusPill();
+        return;
+      }
+
+      if (state === "SIDEQUEST") {
+        updateSidequest(dt);
+        return;
+      }
+
+      if (state === "FLYING_AWAY") {
+        updateFlyingAway(dt);
+        return;
+      }
+
+      if (state !== "PLAYING") return;
+
+      const cfg = LEVEL_CONFIG[level];
+      elapsedTime += dt;
+
+      if (penaltyNoticeTimer > 0) {
+        penaltyNoticeTimer = Math.max(0, penaltyNoticeTimer - dt);
+      }
+      if (invulnerableTimer > 0) {
+        invulnerableTimer = Math.max(0, invulnerableTimer - dt);
+      }
+
+      // Kiirus ja pidurdamine
+      if (isBraking()) {
+        if (currentSpeed > 60) SFX.brake();
+        currentSpeed = Math.max(0, currentSpeed - 1500 * dt);
+      } else {
+        currentSpeed = Math.min(cfg.roadSpeed, currentSpeed + 920 * dt);
+      }
+
+      const speedRatio = cfg.roadSpeed > 0 ? currentSpeed / cfg.roadSpeed : 0;
+
+      roadOffset = (roadOffset + currentSpeed * dt) % 60;
+      waveOffset = (waveOffset + currentSpeed * 0.45 * dt) % 80;
+
+      const diff = player.targetX - player.x;
+      player.x += diff * Math.min(1, dt * 17);
+      player.tilt = Math.max(-0.22, Math.min(0.22, diff * 0.004 * Math.max(0.3, speedRatio)));
+
+      obstacleTimer -= dt * Math.max(0.15, speedRatio);
+      if (obstacleTimer <= 0) {
+        spawnObstacleWave();
+        obstacleTimer = cfg.obstacleInterval * (0.88 + Math.random() * 0.24);
+      }
+
+      coinTimer -= dt * speedRatio;
+      if (coinTimer <= 0 && currentSpeed > 40) {
+        spawnCoin();
+        coinTimer = cfg.coinInterval * (0.85 + Math.random() * 0.3);
+      }
+
+      sceneryTimer -= dt * speedRatio;
+      if (sceneryTimer <= 0 && currentSpeed > 20) {
+        spawnSceneryItem(-80);
+        sceneryTimer = 0.44;
+      }
+
+      if (!bigSheep && currentSpeed > cfg.roadSpeed * 0.6) {
+        sheepTimer -= dt;
+        if (sheepTimer <= 0) {
+          spawnBigSheep();
+          sheepTimer = cfg.sheepInterval * (0.85 + Math.random() * 0.3);
+        }
+      }
+
+      for (let i = scenery.length - 1; i >= 0; i--) {
+        scenery[i].y += currentSpeed * dt;
+        if (scenery[i].y > H + 100) {
+          scenery.splice(i, 1);
+        }
+      }
+
+      const pLeft = player.x - player.width * 0.37;
+      const pRight = player.x + player.width * 0.37;
+      const pTop = player.y - player.height * 0.39;
+      const pBottom = player.y + player.height * 0.39;
+
+      // Suur lammas teel
+      if (bigSheep) {
+        bigSheep.y += currentSpeed * dt;
+        bigSheep.walkPhase += dt * (bigSheep.hit ? 18 : 9);
+
+        if (!bigSheep.cleared && !bigSheep.hit && currentSpeed < 20 && bigSheep.y > -40 && bigSheep.y < player.y) {
+          bigSheep.clearing = true;
+        }
+
+        if (bigSheep.clearing) {
+          bigSheep.x += 230 * dt;
+          if (bigSheep.x - bigSheep.width * 0.4 > roadLeft + roadWidth + 20) {
+            bigSheep.cleared = true;
+            score += 5;
+            SFX.sheepSafe();
+            spawnParticles(player.x, player.y - 30, "#4ade80");
+            bigSheep = null;
+          }
+        } else if (bigSheep.hit) {
+          bigSheep.x += 340 * dt;
+          if (bigSheep.x - bigSheep.width * 0.4 > roadLeft + roadWidth + 30 || bigSheep.y - bigSheep.height > H + 60) {
+            bigSheep = null;
+          }
+        } else {
+          const sLeft = bigSheep.x - bigSheep.width * 0.44;
+          const sRight = bigSheep.x + bigSheep.width * 0.44;
+          const sTop = bigSheep.y - bigSheep.height * 0.36;
+          const sBottom = bigSheep.y + bigSheep.height * 0.36;
+
+          if (pLeft < sRight && pRight > sLeft && pTop < sBottom && pBottom > sTop) {
+            bigSheep.hit = true;
+            levelCoins = Math.max(0, levelCoins - 10);
+            score = Math.max(0, score - 10);
+            penaltyNoticeTimer = 2.4;
+            SFX.sheepHit();
+            spawnParticles(player.x, player.y - 20, "#ef4444");
+          } else if (bigSheep.y - bigSheep.height > H + 60) {
+            bigSheep = null;
+          }
+        }
+      }
+
+      // Takistused
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.y += currentSpeed * dt;
+
+        const oLeft = obs.x - obs.width * 0.41;
+        const oRight = obs.x + obs.width * 0.41;
+        const oTop = obs.y - obs.height * 0.41;
+        const oBottom = obs.y + obs.height * 0.41;
+
+        if (invulnerableTimer <= 0 && pLeft < oRight && pRight > oLeft && pTop < oBottom && pBottom > oTop) {
+          handleDeath();
+          return;
+        }
+
+        if (obs.y - obs.height > H + 40) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      // Coinid
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.y += currentSpeed * dt;
+        c.spin += dt * 7;
+
+        const dx = player.x - c.x;
+        const dy = player.y - c.y;
+        const hitDist = player.width * 0.46 + c.radius;
+
+        if (dx * dx + dy * dy < hitDist * hitDist) {
+          levelCoins++;
+          score++;
+          SFX.coin();
+          spawnParticles(c.x, c.y, "#fbbf24");
+          coins.splice(i, 1);
+
+          if (levelCoins >= cfg.goalCoins) {
+            keyBraking = false;
+            touchBraking = false;
+            obstacles = [];
+            coins = [];
+            bigSheep = null;
+            state = "STOPPING_FOR_QUEST";
+            SFX.brake();
+            updateHUD();
+            updateStatusPill();
+            return;
+          }
+          continue;
+        }
+
+        if (c.y - c.radius > H + 30) {
+          coins.splice(i, 1);
+        }
+      }
+
+      updateHUD();
+      updateStatusPill();
+    }
+
+    // =========================================================
+    // LISAÜLESANDE (FREE POV JALA LIIKUMISE) UUENDUS
+    // =========================================================
+    function updateSidequest(dt) {
+      elapsedTime += dt;
+      waveOffset = (waveOffset + 25 * dt) % 80;
+      questRope.pulse += dt * 5;
+
+      if (questBannerFlash > 0) {
+        questBannerFlash = Math.max(0, questBannerFlash - dt);
+      }
+
+      let moveX = 0;
+      let moveY = 0;
+
+      if (keysDown["ArrowLeft"] || keysDown["a"] || keysDown["A"]) moveX -= 1;
+      if (keysDown["ArrowRight"] || keysDown["d"] || keysDown["D"]) moveX += 1;
+      if (keysDown["ArrowUp"] || keysDown["w"] || keysDown["W"]) moveY -= 1;
+      if (keysDown["ArrowDown"] || keysDown["s"] || keysDown["S"]) moveY += 1;
+
+      if (joyActive) {
+        const dx = joyCurrX - joyOriginX;
+        const dy = joyCurrY - joyOriginY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 8) {
+          const strength = Math.min(1, dist / 42);
+          moveX = (dx / dist) * strength;
+          moveY = (dy / dist) * strength;
+        }
+      } else if (moveX !== 0 || moveY !== 0) {
+        const len = Math.hypot(moveX, moveY);
+        moveX /= len;
+        moveY /= len;
+      }
+
+      hero.vx = moveX * hero.speed;
+      hero.vy = moveY * hero.speed;
+
+      if (Math.hypot(hero.vx, hero.vy) > 5) {
+        hero.x += hero.vx * dt;
+        hero.y += hero.vy * dt;
+        hero.walkCycle += dt * 12;
+        SFX.step();
+        if (Math.abs(hero.vx) > 8) {
+          hero.facing = hero.vx > 0 ? 1 : -1;
+        }
+      }
+
+      hero.x = Math.max(18, Math.min(W - 18, hero.x));
+      hero.y = Math.max(105, Math.min(H - 68, hero.y));
+
+      // 1. Nööri üleskorjamine
+      if (!questRope.collected) {
+        const distRope = Math.hypot(hero.x - questRope.x, hero.y - questRope.y);
+        if (distRope < 34) {
+          questRope.collected = true;
+          hero.hasRope = true;
+          score += 5;
+          questBannerFlash = 2.6;
+          questMessage = "🪢 Leidsid nööri! Mine kraavi juurde loomi päästma!";
+          SFX.ropePickup();
+          spawnParticles(questRope.x, questRope.y, "#fbbf24", 12);
+        }
+      }
+
+      // 2. Kraavis olevate loomade päästmine nööriga
+      for (const a of questAnimals) {
+        a.bob += dt * 5;
+        if (a.rescued) {
+          a.x += (a.targetX - a.x) * Math.min(1, dt * 6);
+          continue;
+        }
+
+        if (hero.hasRope) {
+          const distAnimal = Math.hypot(hero.x - a.x, hero.y - a.y);
+          if (distAnimal < 52) {
+            a.pullProgress += dt * 2.1;
+            SFX.pullTick();
+            if (a.pullProgress >= 1) {
+              a.rescued = true;
+              score += 5;
+              SFX.animalRescued(a.type);
+              spawnParticles(a.x, a.y, "#4ade80", 12);
+              const left = questAnimals.filter((x) => !x.rescued).length;
+              if (left > 0) {
+                questBannerFlash = 1.8;
+                questMessage = `✅ Loom päästetud! Veel ${left} jäänud.`;
+              }
+            }
+          } else {
+            a.pullProgress = Math.max(0, a.pullProgress - dt);
+          }
+        }
+      }
+
+      // 3. Kontrolli, kas kõik loomad on päästetud
+      const allRescued = questAnimals.every((a) => a.rescued);
+      if (allRescued) {
+        questFinishTimer += dt;
+        const cfg = LEVEL_CONFIG[level];
+
+        if (level === 4) {
+          if (questFinishTimer >= 0.7) {
+            const giant = questAnimals[0];
+            state = "FLYING_AWAY";
+            joyActive = false;
+            flyTimer = 0;
+            flyHorse = {
+              x: giant.x,
+              y: giant.y,
+              vx: 115,
+              vy: -175,
+              wingPhase: 0
+            };
+            flyClouds = [
+              { x: W * 0.25, y: H * 0.22, s: 1.1 },
+              { x: W * 0.75, y: H * 0.16, s: 0.9 },
+              { x: W * 0.55, y: H * 0.42, s: 1.25 }
+            ];
+            score += 25;
+            SFX.flyMagic();
+            spawnParticles(giant.x, giant.y, "#fde047", 18);
+          }
+        } else if (questFinishTimer >= 1.15) {
+          const nextCfg = LEVEL_CONFIG[level + 1];
+          state = "LEVEL_UP";
+          joyActive = false;
+          SFX.levelUp();
+          updateHUD();
+          updateStatusPill();
+          showOverlay(
+            `${level}. etapp ja lisaülesanne tehtud!`,
+            `${cfg.shortName} läbitud!`,
+            `${cfg.questSuccess}<br><br>Järgmine peatus: <strong>${nextCfg.name}</strong>.<br>Eesmärk: <strong>${nextCfg.goalCoins} coini</strong>.`,
+            `Mine ${level + 1}. tasemele`,
+            true,
+            "#34d399"
+          );
+          return;
+        }
+      }
+
+      updateHUD();
+      updateStatusPill();
+    }
+
+    // =========================================================
+    // 4. LEVELI LÕPP: SUURE HOBUSEGA ÄRALENDAMINE
+    // =========================================================
+    function updateFlyingAway(dt) {
+      elapsedTime += dt;
+      flyTimer += dt;
+      flyHorse.wingPhase += dt * 11;
+
+      flyHorse.x += (flyHorse.vx + flyTimer * 35) * dt;
+      flyHorse.y += (flyHorse.vy - flyTimer * 55) * dt;
+
+      if (Math.random() < 0.45) {
+        spawnParticles(flyHorse.x - 16, flyHorse.y + 12, "#fef08a", 3);
+      }
+
+      updateHUD();
+      updateStatusPill();
+
+      if (flyTimer >= 2.8 || flyHorse.y < -90) {
+        state = "WIN";
+        SFX.winFanfare();
+        updateHUD();
+        updateStatusPill();
+        showOverlay(
+          "TEE ÜMBER HIIUMAA LÄBI!",
+          "Lendasid suure hobusega ära! 🪽🏆",
+          "Päästsid kraavist suure hobuse, hüppasid talle selga ja lendasid koos üle Hiiumaa taevasse!<br><br><strong>Mäng on läbi – palju õnne!</strong>",
+          "Mängi uuesti",
+          true,
+          "#fbbf24"
+        );
+      }
+    }
+
+    function handleDeath() {
+      keyBraking = false;
+      touchBraking = false;
+      state = "GAME_OVER";
+      SFX.crash();
+      updateHUD();
+      updateStatusPill();
+      const cfg = LEVEL_CONFIG[level];
+      const hasPointsToLose = score > 0 || levelCoins > 0;
+
+      if (hasPointsToLose) {
+        const nextCoins = Math.floor(levelCoins / 2);
+        const nextScore = Math.floor(score / 2);
+        showOverlay(
+          `Avarii (${level}. tase)`,
+          "Said surma! 💥",
+          `Sõitsid etapil <strong>${cfg.shortName}</strong> takistusele otsa.<br><br>Saad <strong>kaotada pooled oma punktid</strong> (jääb alles <strong>${nextCoins} coini</strong> ja <strong>${nextScore} skoori</strong>) ning jätkata täpselt samast kohast!`,
+          "Jätka samast kohast (-50% punkte)",
+          true,
+          "#f87171",
+          `Alusta ${level}. taset uuesti`
+        );
+      } else {
+        showOverlay(
+          `Avarii (${level}. tase)`,
+          "Said surma! 💥",
+          `Sõitsid etapil <strong>${cfg.shortName}</strong> takistusele otsa.<br>Proovi seda <strong>${level}. taset</strong> uuesti!`,
+          `Proovi ${level}. taset uuesti`,
+          true,
+          "#f87171",
+          level > 1 ? "Alusta 1. tasemelt" : ""
+        );
+      }
+    }
+
+    // =========================================================
+    // JOONISTAMINE
+    // =========================================================
+    function drawEnvironment() {
+      const cfg = LEVEL_CONFIG[level];
+
+      ctx.fillStyle = cfg.seaColor;
+      ctx.fillRect(0, 0, roadLeft, H);
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.lineWidth = 2;
+      for (let y = -80 + waveOffset; y < H; y += 80) {
+        if (roadLeft > 18) {
+          ctx.beginPath();
+          ctx.arc(roadLeft * 0.45, y, 10, 0.2 * Math.PI, 0.8 * Math.PI);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(roadLeft - 16, 0, 16, H);
+
+      const rightStart = roadLeft + roadWidth;
+      ctx.fillStyle = cfg.landColor;
+      ctx.fillRect(rightStart, 0, W - rightStart, H);
+
+      if (state !== "SIDEQUEST" && state !== "FLYING_AWAY") {
+        for (const item of scenery) {
+          drawSceneryItem(item);
+        }
+      }
+
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(roadLeft, 0, roadWidth, H);
+
+      const curbW = 5;
+      for (let y = -60 + roadOffset; y < H; y += 60) {
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(roadLeft - curbW, y, curbW, 30);
+        ctx.fillRect(roadLeft + roadWidth, y, curbW, 30);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(roadLeft - curbW, y + 30, curbW, 30);
+        ctx.fillRect(roadLeft + roadWidth, y + 30, curbW, 30);
+      }
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([24, 36]);
+      ctx.lineDashOffset = -roadOffset;
+
+      for (let i = 1; i < LANE_COUNT; i++) {
+        const lx = roadLeft + i * laneWidth;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, H);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    function drawSidequestScene() {
+      drawEnvironment();
+
+      drawCar(player.x, player.y, player.width, player.height, "#3b82f6", 0, true);
+
+      const dx = questDitch.x;
+      const dw = questDitch.width;
+
+      ctx.fillStyle = "#365314";
+      ctx.fillRect(dx - 4, 0, dw + 8, H);
+
+      ctx.fillStyle = "#0f4c5c";
+      ctx.fillRect(dx, 0, dw, H);
+
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.25)";
+      ctx.lineWidth = 2;
+      for (let y = 30; y < H; y += 70) {
+        ctx.beginPath();
+        ctx.moveTo(dx + 8, y);
+        ctx.lineTo(dx + dw - 8, y + 8);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      roundRect(ctx, dx + dw / 2 - 22, 102, 44, 16, 6);
+      ctx.fill();
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("KRAAV", dx + dw / 2, 110);
+
+      for (const b of questBushes) {
+        ctx.fillStyle = "#15803d";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.arc(b.x - 3, b.y - 3, b.r * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!questRope.collected) {
+        drawRopeItem(questRope.x, questRope.y, questRope.pulse);
+      }
+
+      for (const a of questAnimals) {
+        if (!a.rescued && a.pullProgress > 0) {
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(hero.x, hero.y);
+          ctx.lineTo(a.x, a.y);
+          ctx.stroke();
+        }
+        drawQuestAnimal(a);
+      }
+
+      if (state === "SIDEQUEST") {
+        drawHero(hero.x, hero.y, hero.walkCycle, hero.facing, hero.hasRope);
+      }
+
+      if (joyActive && state === "SIDEQUEST") {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(joyOriginX, joyOriginY, 36, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(251, 191, 36, 0.55)";
+        ctx.beginPath();
+        ctx.arc(joyCurrX, joyCurrY, 15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawRopeItem(x, y, pulse) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const glow = 22 + Math.sin(pulse) * 5;
+      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+      ctx.beginPath();
+      ctx.arc(0, 0, glow, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 13, 9, 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, -1, 10, 6, 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      roundRect(ctx, -20, -26, 40, 14, 5);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("NÖÖR", 0, -19);
+
+      ctx.restore();
+    }
+
+    function drawHero(x, y, walkCycle, facing, hasRope) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const step = Math.sin(walkCycle) * 4;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-5, 5 + step * 0.5, 4, 10);
+      ctx.fillRect(1, 5 - step * 0.5, 4, 10);
+
+      ctx.fillStyle = "#2563eb";
+      roundRect(ctx, -7, -6, 14, 13, 4);
+      ctx.fill();
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -11, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(0, -13, 5.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      if (hasRope) {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(facing * 9, 1, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawQuestAnimal(a) {
+      ctx.save();
+      ctx.translate(a.x, a.y);
+
+      const bob = a.rescued ? 0 : Math.sin(a.bob) * 2;
+      ctx.translate(0, bob);
+
+      if (a.type === "sheep") {
+        ctx.fillStyle = "#1f2937";
+        if (a.rescued) {
+          ctx.fillRect(-7, 5, 2.5, 6);
+          ctx.fillRect(3, 5, 2.5, 6);
+        }
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(-4, 0, 7, 0, Math.PI * 2);
+        ctx.arc(3, -1, 7.5, 0, Math.PI * 2);
+        ctx.arc(7, 1, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.ellipse(-10, -1, 4.5, 3.5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (a.type === "cow") {
+        ctx.fillStyle = "#374151";
+        if (a.rescued) {
+          ctx.fillRect(-8, 6, 2.5, 7);
+          ctx.fillRect(5, 6, 2.5, 7);
+        }
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, -11, -5, 22, 12, 4);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(-3, -1, 4, 0, Math.PI * 2);
+        ctx.arc(5, 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, -16, -6, 7, 7, 2);
+        ctx.fill();
+        ctx.fillStyle = "#f9a8d4";
+        ctx.fillRect(-16, -2, 7, 3);
+      } else if (a.type === "horse") {
+        ctx.fillStyle = "#451a03";
+        if (a.rescued) {
+          ctx.fillRect(-8, 6, 2.5, 9);
+          ctx.fillRect(6, 6, 2.5, 9);
+        }
+        ctx.fillStyle = "#92400e";
+        roundRect(ctx, -11, -4, 22, 11, 5);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.lineTo(-14, -12);
+        ctx.lineTo(-9, -14);
+        ctx.lineTo(-4, -3);
+        ctx.closePath();
+        ctx.fill();
+      } else if (a.type === "giant_horse") {
+        ctx.fillStyle = "#78350f";
+        if (a.rescued) {
+          ctx.fillRect(-14, 10, 4, 14);
+          ctx.fillRect(-5, 10, 4, 14);
+          ctx.fillRect(6, 10, 4, 14);
+          ctx.fillRect(14, 10, 4, 14);
+        }
+        ctx.fillStyle = "#d97706";
+        roundRect(ctx, -18, -8, 36, 19, 8);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(10, -5);
+        ctx.lineTo(20, -22);
+        ctx.lineTo(27, -18);
+        ctx.lineTo(17, 1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(25, -19, 8, 5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(11, -9);
+        ctx.lineTo(19, -22);
+        ctx.stroke();
+      }
+
+      if (!a.rescued) {
+        ctx.strokeStyle = "#7dd3fc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 5, 13, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+
+        if (a.pullProgress > 0) {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(-16, -24, 32, 6);
+          ctx.fillStyle = "#4ade80";
+          ctx.fillRect(-15, -23, 30 * Math.min(1, a.pullProgress), 4);
+        } else {
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath();
+          ctx.arc(0, -19, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("!", 0, -19);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawFlyingAwayScene() {
+      drawSidequestScene();
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.fillRect(0, 0, W, H);
+
+      for (const c of flyClouds) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.s, c.s);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(-16, 0, 14, 0, Math.PI * 2);
+        ctx.arc(0, -5, 18, 0, Math.PI * 2);
+        ctx.arc(18, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(flyHorse.x, flyHorse.y);
+      ctx.rotate(-0.32);
+
+      const flap = Math.sin(flyHorse.wingPhase) * 16;
+
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.moveTo(-4, -6);
+      ctx.quadraticCurveTo(-24, -36 - flap, 8, -28 - flap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(-24, 6, 12, 4);
+      ctx.fillRect(14, 6, 12, 4);
+
+      ctx.fillStyle = "#d97706";
+      roundRect(ctx, -20, -9, 40, 20, 9);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(12, -5);
+      ctx.lineTo(24, -24);
+      ctx.lineTo(31, -20);
+      ctx.lineTo(19, 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(29, -21, 9, 5.5, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2563eb";
+      roundRect(ctx, -5, -21, 11, 13, 4);
+      ctx.fill();
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(1, -26, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.quadraticCurveTo(-28, -32 + flap, 10, -24 + flap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSceneryItem(item) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+
+      if (item.type === "boat") {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(10, 4);
+        ctx.lineTo(0, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(-8, 5);
+        ctx.lineTo(10, 5);
+        ctx.lineTo(6, 10);
+        ctx.lineTo(-5, 10);
+        ctx.closePath();
+        ctx.fill();
+      } else if (item.type === "rock") {
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 10, 7, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item.type === "sheep") {
+        ctx.fillStyle = "#1f2937";
+        ctx.fillRect(-7, 5, 2.5, 6);
+        ctx.fillRect(-2, 5, 2.5, 6);
+        ctx.fillRect(3, 5, 2.5, 6);
+        ctx.fillRect(7, 5, 2.5, 6);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(-4, 0, 7, 0, Math.PI * 2);
+        ctx.arc(3, -1, 7.5, 0, Math.PI * 2);
+        ctx.arc(8, 1, 6, 0, Math.PI * 2);
+        ctx.arc(1, 3, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.ellipse(-11, -1, 4.5, 3.5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item.type === "horse") {
+        ctx.fillStyle = "#451a03";
+        ctx.fillRect(-9, 6, 2.5, 9);
+        ctx.fillRect(-4, 6, 2.5, 9);
+        ctx.fillRect(5, 6, 2.5, 9);
+        ctx.fillRect(9, 6, 2.5, 9);
+
+        ctx.fillStyle = "#92400e";
+        roundRect(ctx, -11, -4, 22, 11, 5);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.lineTo(-14, -12);
+        ctx.lineTo(-9, -14);
+        ctx.lineTo(-4, -3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(-15, -11, 5, 3, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(11, -2);
+        ctx.lineTo(15, 7);
+        ctx.stroke();
+      } else if (item.type === "cow") {
+        ctx.fillStyle = "#374151";
+        ctx.fillRect(-9, 6, 2.5, 8);
+        ctx.fillRect(-4, 6, 2.5, 8);
+        ctx.fillRect(5, 6, 2.5, 8);
+        ctx.fillRect(9, 6, 2.5, 8);
+
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, -11, -5, 22, 12, 4);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(-3, -1, 4, 0, Math.PI * 2);
+        ctx.arc(5, 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, -17, -6, 7, 7, 2);
+        ctx.fill();
+        ctx.fillStyle = "#f9a8d4";
+        ctx.fillRect(-17, -2, 7, 3);
+      } else if (item.type === "windmill") {
+        ctx.fillStyle = "#78350f";
+        ctx.beginPath();
+        ctx.moveTo(-9, 16);
+        ctx.lineTo(9, 16);
+        ctx.lineTo(4, 6);
+        ctx.lineTo(-4, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#b45309";
+        roundRect(ctx, -7, -10, 14, 17, 3);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(0, -4);
+        ctx.rotate(windmillAngle);
+        ctx.strokeStyle = "#fef3c7";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-16, 0);
+        ctx.lineTo(16, 0);
+        ctx.moveTo(0, -16);
+        ctx.lineTo(0, 16);
+        ctx.stroke();
+        ctx.restore();
+      } else if (item.type === "kopu") {
+        ctx.fillStyle = "rgba(254, 240, 138, 0.34)";
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(-40, -32);
+        ctx.lineTo(-40, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(-10, -12, 20, 26);
+        ctx.fillRect(-13, -2, 26, 16);
+
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(-7, -22, 14, 10);
+
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(0, -18, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(-16, 15, 32, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 7px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("KÕPU", 0, 22);
+      } else if (item.type === "tahkuna") {
+        ctx.fillStyle = "rgba(186, 230, 253, 0.34)";
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(-40, -36);
+        ctx.lineTo(-40, -12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(-7, 14);
+        ctx.lineTo(7, 14);
+        ctx.lineTo(4, -22);
+        ctx.lineTo(-4, -22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(-6, -27, 12, 5);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(0, -24, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(-21, 15, 42, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 6.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("TAHKUNA", 0, 22);
+      } else if (item.type === "sign") {
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(-18, -8, 36, 14);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-18, -8, 36, 14);
+      }
+
+      ctx.restore();
+    }
+
+    function drawBigSheep(s) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+
+      const bob = Math.sin(s.walkPhase) * 2.5;
+      const w = s.width;
+      const h = s.height;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, h * 0.34, w * 0.44, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#111827";
+      const legSwing = Math.sin(s.walkPhase) * 4;
+      ctx.fillRect(-w * 0.28 + legSwing, h * 0.12, 7, 18);
+      ctx.fillRect(-w * 0.12 - legSwing, h * 0.12, 7, 18);
+      ctx.fillRect(w * 0.12 + legSwing, h * 0.12, 7, 18);
+      ctx.fillRect(w * 0.26 - legSwing, h * 0.12, 7, 18);
+
+      ctx.fillStyle = "#f8fafc";
+      const puffs = [
+        [-w * 0.25, -4 + bob, 20],
+        [-w * 0.1, -12 + bob, 24],
+        [w * 0.08, -11 + bob, 24],
+        [w * 0.24, -3 + bob, 20],
+        [-w * 0.16, 6 + bob, 19],
+        [w * 0.02, 7 + bob, 21],
+        [w * 0.18, 5 + bob, 18]
+      ];
+      for (const [px, py, pr] of puffs) {
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const headX = w * 0.36;
+      const headY = -4 + bob;
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath();
+      ctx.ellipse(headX, headY, 15, 11, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(headX - 6, headY - 10, 7, 3.5, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(headX - 3, headY + 10, 7, 3.5, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(headX + 5, headY - 3, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      ctx.arc(headX + 6, headY - 3, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!s.clearing && !s.hit) {
+        ctx.fillStyle = "#dc2626";
+        roundRect(ctx, -46, -46 + bob, 92, 20, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🛑 JÄÄ SEISMA!", 0, -36 + bob);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCar(x, y, w, h, color, tilt = 0, isPlayer = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+
+      if (isPlayer && invulnerableTimer > 0 && Math.floor(invulnerableTimer * 12) % 2 === 0) {
+        ctx.globalAlpha = 0.55;
+      }
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      roundRect(ctx, -w / 2 + 4, -h / 2 + 6, w, h, 10);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      const rw = 5;
+      const rh = h * 0.22;
+      ctx.fillRect(-w / 2 - 2, -h * 0.34, rw, rh);
+      ctx.fillRect(w / 2 - 3, -h * 0.34, rw, rh);
+      ctx.fillRect(-w / 2 - 2, h * 0.14, rw, rh);
+      ctx.fillRect(w / 2 - 3, h * 0.14, rw, rh);
+
+      ctx.fillStyle = color;
+      roundRect(ctx, -w / 2, -h / 2, w, h, 10);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      roundRect(ctx, -w * 0.36, -h * 0.24, w * 0.72, h * 0.22, 4);
+      ctx.fill();
+      roundRect(ctx, -w * 0.34, h * 0.1, w * 0.68, h * 0.16, 4);
+      ctx.fill();
+
+      if (isPlayer) {
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(-w * 0.36, -h / 2 + 2, w * 0.2, 5);
+        ctx.fillRect(w * 0.16, -h / 2 + 2, w * 0.2, 5);
+
+        if (isBraking() || state === "STOPPING_FOR_QUEST") {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(-w * 0.38, h / 2 - 5, w * 0.25, 5);
+          ctx.fillRect(w * 0.13, h / 2 - 5, w * 0.25, 5);
+        }
+      } else {
+        ctx.fillStyle = "#fca5a5";
+        ctx.fillRect(-w * 0.36, h / 2 - 6, w * 0.2, 4);
+        ctx.fillRect(w * 0.16, h / 2 - 6, w * 0.2, 4);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCone(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = "#1f2937";
+      roundRect(ctx, -size / 2, -size / 2, size, size, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawCoin(c) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      const scaleX = Math.max(0.25, Math.abs(Math.cos(c.spin)));
+      ctx.scale(scaleX, 1);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(0, 0, c.radius * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#b45309";
+      ctx.font = `bold ${Math.round(c.radius)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("€", 0, 1);
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function render() {
+      if (state === "SIDEQUEST" || (state === "PAUSED" && previousActiveState === "SIDEQUEST")) {
+        drawSidequestScene();
+        drawParticles();
+        return;
+      }
+
+      if (state === "FLYING_AWAY") {
+        drawFlyingAwayScene();
+        drawParticles();
+        return;
+      }
+
+      drawEnvironment();
+
+      for (const c of coins) {
+        drawCoin(c);
+      }
+
+      for (const obs of obstacles) {
+        if (obs.type === "cone") {
+          drawCone(obs.x, obs.y, obs.width);
+        } else {
+          drawCar(obs.x, obs.y, obs.width, obs.height, obs.color, 0, false);
+        }
+      }
+
+      if (bigSheep) {
+        drawBigSheep(bigSheep);
+      }
+
+      drawCar(player.x, player.y, player.width, player.height, "#3b82f6", player.tilt, true);
+      drawParticles();
+    }
+
+    function loop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================
+    // NUPUD JA PUUTEJUHTIMINE
+    // =========================================================
+    overlayBtn.addEventListener("click", () => {
+      ensureAudio();
+      if (state === "START" || state === "WIN") {
+        resetWholeGame();
+      } else if (state === "PAUSED") {
+        togglePause();
+      } else if (state === "LEVEL_UP") {
+        startLevel(level + 1, false);
+      } else if (state === "GAME_OVER") {
+        if (score > 0 || levelCoins > 0) {
+          continueWithHalfPoints();
+        } else {
+          startLevel(level, true);
+        }
+      }
+    });
+
+    secondaryBtn.addEventListener("click", () => {
+      ensureAudio();
+      if (state === "PAUSED") {
+        startLevel(level, true);
+      } else if (state === "GAME_OVER") {
+        startLevel(level, true);
+      } else {
+        resetWholeGame();
+      }
+    });
+
+    btnPause.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      if (state === "PLAYING" || state === "SIDEQUEST" || state === "PAUSED") togglePause();
+    }, { passive: false });
+
+    btnPause.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      if (state === "PLAYING" || state === "SIDEQUEST" || state === "PAUSED") togglePause();
+    });
+
+    btnSound.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleSound();
+    }, { passive: false });
+
+    btnSound.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleSound();
+    });
+
+    btnLeft.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      moveLeft();
+    }, { passive: false });
+
+    btnRight.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      moveRight();
+    }, { passive: false });
+
+    btnLeft.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      moveLeft();
+    });
+
+    btnRight.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      moveRight();
+    });
+
+    // Puuteekraan: sõites reavahetus/pidurdus, lisaülesandes vaba jala liikumine
+    let touchStartX = null;
+    let swipedThisTouch = false;
+
+    canvas.addEventListener("touchstart", (e) => {
+      ensureAudio();
+      if (e.touches.length === 0) return;
+      const t = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+
+      if (state === "SIDEQUEST") {
+        joyActive = true;
+        joyOriginX = t.clientX - rect.left;
+        joyOriginY = t.clientY - rect.top;
+        joyCurrX = joyOriginX;
+        joyCurrY = joyOriginY;
+        return;
+      }
+
+      if (state === "PLAYING") {
+        touchStartX = t.clientX;
+        swipedThisTouch = false;
+
+        clearTimeout(touchBrakeDelayTimer);
+        touchBrakeDelayTimer = setTimeout(() => {
+          if (!swipedThisTouch && state === "PLAYING") {
+            touchBraking = true;
+          }
+        }, 85);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 0) return;
+      const t = e.touches[0];
+
+      if (state === "SIDEQUEST" && joyActive) {
+        const rect = canvas.getBoundingClientRect();
+        joyCurrX = t.clientX - rect.left;
+        joyCurrY = t.clientY - rect.top;
+        return;
+      }
+
+      if (touchStartX === null) return;
+      const diffX = t.clientX - touchStartX;
+      if (!swipedThisTouch && Math.abs(diffX) > 22) {
+        swipedThisTouch = true;
+        clearTimeout(touchBrakeDelayTimer);
+        touchBraking = false;
+        if (diffX < 0) moveLeft();
+        else moveRight();
+      }
+    }, { passive: true });
+
+    function endCanvasTouch() {
+      clearTimeout(touchBrakeDelayTimer);
+      touchBraking = false;
+      touchStartX = null;
+      swipedThisTouch = false;
+      joyActive = false;
+    }
+
+    canvas.addEventListener("touchend", endCanvasTouch, { passive: true });
+    canvas.addEventListener("touchcancel", endCanvasTouch, { passive: true });
+
+    canvas.addEventListener("mousedown", (e) => {
+      ensureAudio();
+      const rect = canvas.getBoundingClientRect();
+      if (state === "SIDEQUEST") {
+        joyActive = true;
+        joyOriginX = e.clientX - rect.left;
+        joyOriginY = e.clientY - rect.top;
+        joyCurrX = joyOriginX;
+        joyCurrY = joyOriginY;
+      } else if (state === "PLAYING") {
+        touchBraking = true;
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (state === "SIDEQUEST" && joyActive) {
+        const rect = canvas.getBoundingClientRect();
+        joyCurrX = e.clientX - rect.left;
+        joyCurrY = e.clientY - rect.top;
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      touchBraking = false;
+      joyActive = false;
+    });
+
+    window.addEventListener("keydown", (e) => {
+      ensureAudio();
+      keysDown[e.key] = true;
+
+      if (state === "PLAYING") {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          moveLeft();
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          moveRight();
+        } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          keyBraking = true;
+        }
+      }
+
+      if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+        if (state === "PLAYING" || state === "SIDEQUEST" || state === "PAUSED") togglePause();
+      } else if (e.key === "m" || e.key === "M") {
+        toggleSound();
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (state !== "PLAYING" && state !== "SIDEQUEST" && state !== "STOPPING_FOR_QUEST" && state !== "FLYING_AWAY") {
+          overlayBtn.click();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keysDown[e.key] = false;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        keyBraking = false;
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && (state === "PLAYING" || state === "SIDEQUEST")) {
+        togglePause();
+      }
+    });
+
+    window.addEventListener("resize", resize);
+
+    // Käivitus
+    resize();
+    initScenery();
+    updateHUD();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
