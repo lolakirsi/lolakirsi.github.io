@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tee ümber Hiiumaa</title>
+  <title>Tee ümber Hiiumaa — Suuremõisa Lohe</title>
   <style>
     * {
       box-sizing: border-box;
@@ -49,7 +49,7 @@
       left: 0;
       right: 0;
       padding: 8px 10px 12px;
-      background: linear-gradient(to bottom, rgba(7, 13, 24, 0.92), rgba(7, 13, 24, 0));
+      background: linear-gradient(to bottom, rgba(7, 13, 24, 0.94), rgba(7, 13, 24, 0));
       pointer-events: none;
       z-index: 5;
     }
@@ -62,7 +62,7 @@
     }
 
     .hud-box {
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 10px;
       padding: 5px 8px;
@@ -79,7 +79,7 @@
     }
 
     .hud-value {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #ffffff;
     }
@@ -94,14 +94,14 @@
       font-size: 11px;
       font-weight: 700;
       color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
       padding: 4px 10px;
       letter-spacing: 0.25px;
     }
 
-    /* Hoiatus-, pidurdus- ja lisaülesande riba */
+    /* Hoiatus-, pidurdus-, lisaülesande ja bossiriba */
     #status-pill {
       position: absolute;
       top: 84px;
@@ -112,7 +112,7 @@
       border: 2px solid #fef08a;
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       white-space: nowrap;
       z-index: 6;
@@ -136,7 +136,17 @@
       border-color: #93c5fd;
     }
 
-    /* Alumised puuteekraani nupud: Vasak | Paus | Heli | Parem */
+    #status-pill.boss {
+      background: rgba(127, 29, 29, 0.95);
+      border-color: #fb923c;
+    }
+
+    #status-pill.shield {
+      background: rgba(14, 116, 144, 0.95);
+      border-color: #67e8f9;
+    }
+
+    /* Alumised puuteekraani nupud */
     #touch-controls {
       position: absolute;
       bottom: 16px;
@@ -165,7 +175,7 @@
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.08s ease;
+      transition: transform 0.08s ease, background 0.08s ease, opacity 0.12s ease;
     }
 
     .ctrl-dir {
@@ -185,6 +195,28 @@
       color: #38bdf8;
     }
 
+    /* Põiklemishüppe (dash) nupp bossivõitluses */
+    .ctrl-dash {
+      display: none;
+      flex: 0 0 116px;
+      height: 50px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(37, 99, 235, 0.9));
+      border-color: #bae6fd;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.45);
+      margin-right: auto;
+    }
+
+    .ctrl-dash.cooldown {
+      background: rgba(30, 41, 59, 0.86);
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #94a3b8;
+      box-shadow: none;
+    }
+
     .ctrl-btn:active {
       transform: scale(0.94);
       background: rgba(37, 99, 235, 0.72);
@@ -195,7 +227,7 @@
       color: #ffffff;
     }
 
-    /* Jala liikumise vihje all vasakul */
+    /* Jala liikumise vihje */
     #walk-hint {
       position: absolute;
       bottom: 18px;
@@ -215,11 +247,20 @@
       display: none;
     }
 
+    #walk-hint.boss-mode {
+      bottom: 72px;
+      left: 12px;
+      right: 12px;
+      padding: 5px 10px;
+      font-size: 10.5px;
+      background: rgba(15, 23, 42, 0.74);
+    }
+
     /* Menüüd ja teated (Overlay) */
     #overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 14, 26, 0.91);
+      background: rgba(9, 14, 26, 0.92);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
@@ -240,16 +281,16 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
 
     #overlay-title {
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 800;
       margin-bottom: 8px;
       color: #fbbf24;
@@ -257,11 +298,11 @@
     }
 
     #overlay-desc {
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.45;
       color: #e2e8f0;
       margin-bottom: 14px;
-      max-width: 365px;
+      max-width: 370px;
     }
 
     .route-list {
@@ -271,18 +312,18 @@
       border-radius: 12px;
       padding: 8px 12px;
       margin-top: 8px;
-      font-size: 12px;
+      font-size: 11.8px;
       line-height: 1.55;
     }
 
     .sheep-tip {
       margin-top: 8px;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.4);
       border-radius: 10px;
       padding: 7px 10px;
-      font-size: 12px;
-      color: #fef08a;
+      font-size: 11.8px;
+      color: #fecaca;
     }
 
     #overlay-stats {
@@ -304,7 +345,7 @@
     }
 
     #overlay-btn {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
       color: #ffffff;
       border: none;
       border-radius: 14px;
@@ -312,13 +353,33 @@
       font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
       width: 100%;
       max-width: 300px;
       transition: transform 0.1s ease;
     }
 
     #overlay-btn:active {
+      transform: scale(0.96);
+    }
+
+    #practice-btn {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #7c2d12, #9a3412);
+      color: #fef08a;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(154, 52, 18, 0.35);
+      width: 100%;
+      max-width: 300px;
+      transition: transform 0.1s ease;
+    }
+
+    #practice-btn:active {
       transform: scale(0.96);
     }
 
@@ -361,7 +422,7 @@
         </div>
         <div class="hud-box">
           <span class="hud-label" id="hud-goal-label">Coinid</span>
-          <span class="hud-value" id="hud-coins">0 / 30</span>
+          <span class="hud-value" id="hud-coins">0 / 35</span>
         </div>
         <div class="hud-box">
           <span class="hud-label">Skoor</span>
@@ -378,42 +439,44 @@
     <!-- Hoiatus- ja olekuriba -->
     <div id="status-pill">🐑 SUUR LAMMAS TEEL! Pidurda!</div>
 
-    <!-- Puuteekraani juhtnupud: Vasak | Paus | Heli | Parem -->
+    <!-- Puuteekraani juhtnupud -->
     <div id="touch-controls">
       <button class="ctrl-btn ctrl-dir" id="btn-left" aria-label="Vasakule">◀</button>
+      <button class="ctrl-btn ctrl-dash" id="btn-dash" aria-label="Põiklemishüpe">💨 HÜPE</button>
       <button class="ctrl-btn ctrl-small" id="btn-pause" aria-label="Paus">⏸</button>
       <button class="ctrl-btn ctrl-small ctrl-sound" id="btn-sound" aria-label="Heli">🔊</button>
       <button class="ctrl-btn ctrl-dir" id="btn-right" aria-label="Paremale">▶</button>
     </div>
 
-    <!-- Jala kõndimise vihje -->
+    <!-- Jala liikumise vihje -->
     <div id="walk-hint">🚶 Liigu: lohista sõrmega (arvutis nooled / WASD)</div>
 
-    <!-- Algus / Paus / Taseme vahetus / Mäng läbi / Võit -->
+    <!-- Algus / Paus / Taseme vahetus / Bossi sissejuhatus / Mäng läbi / Võit -->
     <div id="overlay">
-      <div id="overlay-badge">Hiiumaa Seiklus</div>
+      <div id="overlay-badge">HIIUMAA SEIKLUS 🔥</div>
       <h1 id="overlay-title">Tee ümber Hiiumaa</h1>
       <div id="overlay-desc">
-        Sõida autoga ümber Hiiumaa, kogu coine ja päästa pärast igat etappi jala kraavist loomi!
+        Läbi 4 etappi ümber Hiiumaa, päästa kraavist loomad ja lenda suure hobusega <strong>Suuremõisa lossi</strong>, kus <strong>suur lohe</strong> hoiab kinni printsessi!
         <div class="route-list">
-          <strong>1. tase:</strong> Heltermaa → Kärdla (30 coini) + päästa 3 lammast<br>
-          <strong>2. tase:</strong> Kärdla → Tahkuna → Kõpu (60 coini) + päästa 6 lehma<br>
-          <strong>3. tase:</strong> Kõpu → Sõru sadam (90 coini) + päästa 2 hobust<br>
-          <strong>4. tase:</strong> Sõru → Kassari → Heltermaa (120 coini) + suur hobune!
+          <strong>1. tase:</strong> Heltermaa → Kärdla (35 coini) + 3 lammast<br>
+          <strong>2. tase:</strong> Kärdla → Tahkuna → Kõpu (65 coini) + 6 lehma<br>
+          <strong>3. tase:</strong> Kõpu → Sõru sadam (95 coini) + 2 hobust<br>
+          <strong>4. tase:</strong> Sõru → Kassari → Heltermaa (125 coini) + suur hobune<br>
+          <strong>FINAAL:</strong> 🏰 Suuremõisa loss — alista <strong>suur lohe</strong> (💨 hüpe + 🛡️ kilp) ja päästa 👑 printsess!
         </div>
         <div class="sheep-tip">
-          🐑 <strong>Suur lammas teel:</strong> Pidurda (hoia näppu ekraanil / <strong>↓</strong> / <strong>S</strong>). Üle sõites kaotad <strong>10 coini</strong>.<br>
-          💥 <strong>Avarii korral:</strong> Saad jätkata samast kohast, kaotades pooled punktid!
+          🐑 <strong>Ettevaatust:</strong> Lambale otsa sõit võtab <strong>-15 coini</strong>, nii et pidurda õigel ajal!
         </div>
       </div>
       <div id="overlay-stats">
-        <p><span>Etapi coinid:</span> <strong id="stat-level-pts">0 / 30</strong></p>
+        <p><span>Eesmärk:</span> <strong id="stat-level-pts">0 / 35</strong></p>
         <p><span>Koguskoor:</span> <strong id="stat-score">0</strong></p>
         <p><span>Aeg:</span> <strong id="stat-time">00:00</strong></p>
       </div>
-      <button id="overlay-btn">Alusta sõitu</button>
+      <button id="overlay-btn">Alusta seiklust</button>
+      <button id="practice-btn">🐉 Harjuta Suuremõisa lohevõitlust</button>
       <button id="secondary-btn">Alusta taset uuesti</button>
-      <p class="hint-text">🔊 Heliefektid on sisse lülitatud (saad all nupust muuta).</p>
+      <p class="hint-text">🔊 Heliefektid töötavad otse brauseris (M = vaigista, P = paus).</p>
     </div>
   </div>
 
@@ -442,16 +505,18 @@
     const statScore = document.getElementById("stat-score");
     const statTime = document.getElementById("stat-time");
     const overlayBtn = document.getElementById("overlay-btn");
+    const practiceBtn = document.getElementById("practice-btn");
     const secondaryBtn = document.getElementById("secondary-btn");
 
     // Juhtnupud
     const btnLeft = document.getElementById("btn-left");
     const btnRight = document.getElementById("btn-right");
+    const btnDash = document.getElementById("btn-dash");
     const btnPause = document.getElementById("btn-pause");
     const btnSound = document.getElementById("btn-sound");
 
     // =========================================================
-    // HELIEFEKTIDE MOOTOR (Web Audio API - töötab ilma väliste failideta)
+    // HELIEFEKTIDE MOOTOR (Web Audio API)
     // =========================================================
     let audioCtx = null;
     let noiseBuffer = null;
@@ -468,8 +533,7 @@
           if (!AudioContextClass) return null;
           audioCtx = new AudioContextClass();
 
-          // Loo korduvkasutatav valge müra puhver (avarii, pidur, tuul)
-          const bufferSize = audioCtx.sampleRate * 1.2;
+          const bufferSize = audioCtx.sampleRate * 1.4;
           noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const data = noiseBuffer.getChannelData(0);
           for (let i = 0; i < bufferSize; i++) {
@@ -571,7 +635,6 @@
           osc.frequency.linearRampToValueAtTime(195 * pitch, now + dur * 0.6);
           osc.frequency.linearRampToValueAtTime(175 * pitch, now + dur);
 
-          // Lamba hääle värin (vibrato)
           lfo.frequency.setValueAtTime(26, now);
           lfoGain.gain.setValueAtTime(14 * pitch, now);
           lfo.connect(lfoGain);
@@ -626,9 +689,24 @@
       },
       step() {
         const now = performance.now();
-        if (now - lastStepSoundTime < 230) return;
+        if (now - lastStepSoundTime < 220) return;
         lastStepSoundTime = now;
         playNoise(0.045, "bandpass", 650, 350, 0.045);
+      },
+      dash() {
+        playNoise(0.17, "bandpass", 800, 2400, 0.14, 0);
+        playTone(280, 760, 0.14, "sine", 0.13, 0);
+        playTone(520, 980, 0.11, "triangle", 0.08, 0.02);
+      },
+      shieldPickup() {
+        playTone(587.33, 587.33, 0.1, "sine", 0.14, 0);
+        playTone(880, 880, 0.12, "sine", 0.14, 0.07);
+        playTone(1174.66, 1318.51, 0.24, "triangle", 0.16, 0.15);
+      },
+      shieldBreak() {
+        playTone(920, 340, 0.22, "triangle", 0.16, 0);
+        playTone(1380, 680, 0.16, "sine", 0.12, 0.02);
+        playNoise(0.2, "highpass", 1800, 700, 0.14, 0);
       },
       ropePickup() {
         playTone(587.33, 587.33, 0.09, "triangle", 0.15, 0);
@@ -658,11 +736,47 @@
       },
       flyMagic() {
         this.horseNeigh();
-        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51];
         notes.forEach((n, idx) => {
           playTone(n, n * 1.03, 0.35, "sine", 0.12, 0.1 + idx * 0.12);
         });
-        playNoise(1.4, "bandpass", 500, 1400, 0.09, 0.15);
+        playNoise(1.2, "bandpass", 500, 1400, 0.09, 0.15);
+      },
+      dragonRoar() {
+        playTone(120, 52, 0.72, "sawtooth", 0.22, 0);
+        playTone(88, 38, 0.78, "square", 0.14, 0.05);
+        playNoise(0.75, "bandpass", 420, 150, 0.25, 0);
+      },
+      fireball() {
+        playNoise(0.22, "bandpass", 1200, 320, 0.14, 0);
+        playTone(380, 130, 0.18, "sawtooth", 0.08, 0);
+      },
+      meteorWarn() {
+        playTone(760, 920, 0.1, "square", 0.06, 0);
+      },
+      meteorBoom() {
+        playNoise(0.35, "lowpass", 850, 90, 0.24, 0);
+        playTone(130, 40, 0.32, "sawtooth", 0.17, 0);
+      },
+      swordLaunch() {
+        playTone(620, 1450, 0.18, "triangle", 0.16, 0);
+        playTone(880, 1760, 0.16, "sine", 0.12, 0.03);
+      },
+      bossHit() {
+        playNoise(0.18, "bandpass", 1400, 380, 0.2, 0);
+        playTone(260, 95, 0.24, "sawtooth", 0.17, 0);
+        playTone(520, 210, 0.18, "square", 0.09, 0.02);
+      },
+      playerHit() {
+        playTone(240, 85, 0.28, "sawtooth", 0.2, 0);
+        playNoise(0.24, "lowpass", 650, 140, 0.24, 0);
+      },
+      dragonDefeat() {
+        playNoise(1.1, "lowpass", 1200, 70, 0.34, 0);
+        playTone(170, 32, 0.95, "sawtooth", 0.24, 0);
+        playTone(523.25, 523.25, 0.2, "triangle", 0.15, 0.65);
+        playTone(659.25, 659.25, 0.2, "triangle", 0.15, 0.8);
+        playTone(783.99, 783.99, 0.35, "triangle", 0.16, 0.95);
       },
       winFanfare() {
         const melody = [
@@ -671,7 +785,7 @@
           { f: 783.99, d: 0.14, t: 0.28 },
           { f: 1046.5, d: 0.28, t: 0.42 },
           { f: 783.99, d: 0.14, t: 0.72 },
-          { f: 1046.5, d: 0.48, t: 0.88 }
+          { f: 1046.5, d: 0.52, t: 0.88 }
         ];
         melody.forEach((m) => {
           playTone(m.f, m.f, m.d, "triangle", 0.16, m.t);
@@ -691,17 +805,17 @@
     }
 
     // =========================================================
-    // 4 HIIUMAA ETAPI SEADED
+    // 4 HIIUMAA ETAPI SEADED (TASAKAALUSTATUD 3. JA 4. TASE)
     // =========================================================
     const LEVEL_CONFIG = {
       1: {
         name: "1. etapp: Heltermaa → Kärdla",
         shortName: "Heltermaa → Kärdla",
-        goalCoins: 30,
-        roadSpeed: 370,
-        obstacleInterval: 1.08,
-        coinInterval: 0.44,
-        sheepInterval: 11.5,
+        goalCoins: 35,
+        roadSpeed: 445,
+        obstacleInterval: 0.86,
+        coinInterval: 0.40,
+        sheepInterval: 9.2,
         maxObstaclesPerWave: 2,
         landColor: "#166534",
         seaColor: "#0284c7",
@@ -713,12 +827,12 @@
       2: {
         name: "2. etapp: Kärdla → Tahkuna → Kõpu",
         shortName: "Kärdla → Tahkuna → Kõpu",
-        goalCoins: 60,
-        roadSpeed: 465,
-        obstacleInterval: 0.85,
-        coinInterval: 0.36,
-        sheepInterval: 10.5,
-        maxObstaclesPerWave: 2,
+        goalCoins: 65,
+        roadSpeed: 550,
+        obstacleInterval: 0.67,
+        coinInterval: 0.33,
+        sheepInterval: 8.5,
+        maxObstaclesPerWave: 3,
         landColor: "#14532d",
         seaColor: "#0369a1",
         questAnimal: "cow",
@@ -729,11 +843,11 @@
       3: {
         name: "3. etapp: Kõpu → Sõru sadam",
         shortName: "Kõpu → Sõru sadam",
-        goalCoins: 90,
-        roadSpeed: 555,
-        obstacleInterval: 0.70,
-        coinInterval: 0.30,
-        sheepInterval: 9.8,
+        goalCoins: 95,
+        roadSpeed: 575,
+        obstacleInterval: 0.68,
+        coinInterval: 0.31,
+        sheepInterval: 8.0,
         maxObstaclesPerWave: 3,
         landColor: "#1e4620",
         seaColor: "#0e7490",
@@ -745,26 +859,28 @@
       4: {
         name: "4. etapp: Sõru → Kassari → Heltermaa",
         shortName: "Sõru → Kassari → Heltermaa",
-        goalCoins: 120,
-        roadSpeed: 640,
-        obstacleInterval: 0.58,
-        coinInterval: 0.25,
-        sheepInterval: 9.2,
+        goalCoins: 125,
+        roadSpeed: 615,
+        obstacleInterval: 0.63,
+        coinInterval: 0.29,
+        sheepInterval: 7.6,
         maxObstaclesPerWave: 3,
         landColor: "#3f6212",
         seaColor: "#1d4ed8",
         questAnimal: "giant_horse",
         questCount: 1,
         questTitle: "4. lisaülesanne: Suur hobune kraavis!",
-        questSuccess: "Päästsid suure hobuse ja lendasid temaga minema!"
+        questSuccess: "Päästsid suure hobuse! Nüüd lenda Suuremõisa lossi!"
       }
     };
 
     const TOTAL_LEVELS = 4;
 
-    // Mängu seisundid: START, PLAYING, STOPPING_FOR_QUEST, SIDEQUEST, FLYING_AWAY, PAUSED, LEVEL_UP, GAME_OVER, WIN
+    // Seisundid: START, PLAYING, STOPPING_FOR_QUEST, SIDEQUEST, FLYING_AWAY, BOSS_INTRO, BOSS_FIGHT, PAUSED, LEVEL_UP, GAME_OVER, WIN
     let state = "START";
     let previousActiveState = "PLAYING";
+    let deathContext = "DRIVING"; // DRIVING või BOSS
+    let isPracticeMode = false;
     let level = 1;
     let levelCoins = 0;
     let score = 0;
@@ -812,23 +928,39 @@
     let obstacleTimer = 0;
     let coinTimer = 0;
     let sceneryTimer = 0;
-    let sheepTimer = 6.5;
+    let sheepTimer = 5.5;
     let lastTimestamp = 0;
     let lastSafeLane = 1;
 
     // =========================================================
-    // LISAÜLESANDE (SIDEQUEST) & FREE POV JALA LIIKUMISE OLEK
+    // LISAÜLESANDE (SIDEQUEST) & KANGELASE OLEK
     // =========================================================
     const hero = {
       x: 0,
       y: 0,
       vx: 0,
       vy: 0,
-      speed: 195,
+      speed: 205,
       walkCycle: 0,
       facing: 1,
+      lastDirX: 1,
+      lastDirY: 0,
       hasRope: false,
-      mounted: false
+      hp: 3,
+      maxHp: 3,
+      invuln: 0,
+      // Põiklemishüpe (dash)
+      dashTimer: 0,
+      dashDuration: 0.18,
+      dashSpeed: 640,
+      dashCooldown: 0,
+      dashMaxCooldown: 2.4,
+      dashDirX: 1,
+      dashDirY: 0,
+      dashTrail: [],
+      // Võlukilp
+      hasShield: false,
+      shieldPulse: 0
     };
 
     let questDitch = { x: 0, width: 54 };
@@ -839,12 +971,51 @@
     let questBannerFlash = 0;
     let questMessage = "";
 
-    // Lendamise finaali olek
+    // Suuremõisa lossi lendamise olek
     let flyHorse = { x: 0, y: 0, vx: 0, vy: 0, wingPhase: 0 };
     let flyClouds = [];
     let flyTimer = 0;
 
-    // Klahvid ja puutejuhtimine jala liikumiseks
+    // =========================================================
+    // SUUREMÕISA LOSSI LOHEVÕITLUSE (BOSS FIGHT) OLEK
+    // =========================================================
+    const dragon = {
+      x: 0,
+      y: 230,
+      baseY: 230,
+      dir: 1,
+      hp: 12,
+      maxHp: 12,
+      phase: 1,
+      wingPhase: 0,
+      attackTimer: 1.5,
+      swoopState: "NONE", // NONE, WARN, DOWN, RETURN
+      swoopTimer: 0,
+      swoopX: 0,
+      hitFlash: 0,
+      dead: false
+    };
+
+    const princess = {
+      x: 0,
+      y: 176,
+      wavePhase: 0,
+      freed: false
+    };
+
+    let bossFireballs = [];
+    let bossMeteors = [];
+    let bossSwords = [];
+    let bossShields = [];
+    let bossBolts = [];
+    let bossSwordTimer = 1.6;
+    let bossShieldTimer = 8.5;
+    let bossBannerFlash = 0;
+    let bossBannerStyle = "boss";
+    let bossMessage = "";
+    let screenShake = 0;
+
+    // Klahvid ja puutejuhtimine
     const keysDown = {};
     let joyActive = false;
     let joyOriginX = 0;
@@ -861,14 +1032,14 @@
         return { banner: "1. etapp: Heltermaa → Kärdla", lighthouse: null, sign: "KÄRDLA" };
       }
       if (level === 2) {
-        if (levelCoins < 30) {
+        if (levelCoins < 32) {
           return { banner: "2. etapp: Kärdla → Tahkuna (Tahkuna tuletorn)", lighthouse: "tahkuna", sign: "TAHKUNA" };
         } else {
           return { banner: "2. etapp: Tahkuna → Kõpu (Kõpu tuletorn)", lighthouse: "kopu", sign: "KÕPU" };
         }
       }
       if (level === 3) {
-        if (levelCoins < 30) {
+        if (levelCoins < 35) {
           return { banner: "3. etapp: Kõpu tuletorn → Sõru sadam", lighthouse: "kopu", sign: "KÕPU / SÕRU" };
         } else {
           return { banner: "3. etapp: Kõpu → Sõru sadam", lighthouse: null, sign: "SÕRU SADAM" };
@@ -903,6 +1074,10 @@
       if (state === "START") {
         player.x = player.targetX;
       }
+
+      princess.x = W / 2;
+      princess.y = 176;
+      dragon.baseY = Math.min(255, Math.max(225, H * 0.34));
     }
 
     function getLaneCenter(laneIndex) {
@@ -915,8 +1090,24 @@
       return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     }
 
+    function updateDashButton() {
+      if (state !== "BOSS_FIGHT" || dragon.dead) {
+        btnDash.style.display = "none";
+        return;
+      }
+      btnDash.style.display = "flex";
+      if (hero.dashCooldown > 0) {
+        btnDash.classList.add("cooldown");
+        btnDash.textContent = `💨 ${hero.dashCooldown.toFixed(1)}s`;
+      } else {
+        btnDash.classList.remove("cooldown");
+        btnDash.textContent = "💨 HÜPE";
+      }
+    }
+
     function updateControlsVisibility() {
-      if (state === "SIDEQUEST" || state === "FLYING_AWAY") {
+      const isWalkMode = state === "SIDEQUEST" || state === "BOSS_FIGHT" || state === "BOSS_INTRO" || state === "FLYING_AWAY";
+      if (isWalkMode) {
         btnLeft.style.display = "none";
         btnRight.style.display = "none";
         touchControls.style.justifyContent = "flex-end";
@@ -924,7 +1115,17 @@
         btnPause.style.height = "48px";
         btnSound.style.flex = "0 0 50px";
         btnSound.style.height = "48px";
-        walkHint.style.display = state === "SIDEQUEST" ? "block" : "none";
+        if (state === "SIDEQUEST") {
+          walkHint.className = "";
+          walkHint.style.display = "block";
+          walkHint.textContent = "🚶 Liigu: lohista sõrmega (arvutis nooled / WASD)";
+        } else if (state === "BOSS_FIGHT") {
+          walkHint.className = "boss-mode";
+          walkHint.style.display = "block";
+          walkHint.textContent = "⚡ Mõõgad löövad lohet • 💨 Hüpe (Space/Shift) • 🛡️ Haruldane kilp";
+        } else {
+          walkHint.style.display = "none";
+        }
       } else {
         btnLeft.style.display = "flex";
         btnRight.style.display = "flex";
@@ -935,19 +1136,32 @@
         btnSound.style.height = "62px";
         walkHint.style.display = "none";
       }
+      updateDashButton();
     }
 
     function updateHUD() {
       const cfg = LEVEL_CONFIG[level];
       const zone = getCurrentZone();
-      hudLevel.textContent = `${level} / ${TOTAL_LEVELS}`;
 
-      if (state === "SIDEQUEST" || state === "FLYING_AWAY") {
+      if (state === "BOSS_FIGHT" || state === "BOSS_INTRO" || (state === "PAUSED" && previousActiveState === "BOSS_FIGHT")) {
+        hudLevel.textContent = isPracticeMode ? "HARJUTUS" : "FINAAL";
+        hudGoalLabel.textContent = "Lohe HP";
+        hudCoins.textContent = `${Math.max(0, dragon.hp)} / ${dragon.maxHp}`;
+        routeBanner.textContent = dragon.dead
+          ? "🏰 Suuremõisa loss — Päästa printsess!"
+          : dragon.phase === 2
+            ? "🔥 SUUREMÕISA LOSS — RAEVUNUD LOHE!"
+            : "🐉 Suuremõisa loss — Alista suur lohe!";
+      } else if (state === "SIDEQUEST" || state === "FLYING_AWAY") {
         const rescued = questAnimals.filter((a) => a.rescued).length;
+        hudLevel.textContent = `${level} / ${TOTAL_LEVELS}`;
         hudGoalLabel.textContent = "Päästetud";
         hudCoins.textContent = `${rescued} / ${cfg.questCount}`;
-        routeBanner.textContent = cfg.questTitle;
+        routeBanner.textContent = state === "FLYING_AWAY"
+          ? "🪽 Suur hobune lendab Suuremõisa lossi!"
+          : cfg.questTitle;
       } else {
+        hudLevel.textContent = `${level} / ${TOTAL_LEVELS}`;
         hudGoalLabel.textContent = "Coinid";
         hudCoins.textContent = `${levelCoins} / ${cfg.goalCoins}`;
         routeBanner.textContent = zone.banner;
@@ -988,8 +1202,33 @@
 
       if (state === "FLYING_AWAY") {
         statusPill.style.display = "block";
-        statusPill.className = "stopped";
-        statusPill.textContent = "🪽 Lendad suure hobusega üle Hiiumaa!";
+        statusPill.className = "quest";
+        statusPill.textContent = "🏰 Lendad hobusega Suuremõisa lossi!";
+        return;
+      }
+
+      if (state === "BOSS_FIGHT") {
+        statusPill.style.display = "block";
+        if (bossBannerFlash > 0 && bossMessage) {
+          statusPill.className = dragon.dead ? "stopped" : bossBannerStyle;
+          statusPill.textContent = bossMessage;
+        } else if (dragon.dead) {
+          statusPill.className = "stopped";
+          statusPill.textContent = "👑 Lohe alistatud! Jookse lossi uksele printsessi juurde!";
+        } else if (dragon.swoopState === "WARN" || dragon.swoopState === "DOWN") {
+          statusPill.className = "";
+          statusPill.textContent = "🔥 ETTEVAATUST! Kasuta 💨 hüpet lohe sööstu eest!";
+        } else if (dragon.phase === 2) {
+          statusPill.className = "boss";
+          statusPill.textContent = hero.hasShield
+            ? "🛡️ Kilp kaitseb! Väldi tuld ja korja ⚡ mõõku!"
+            : "🔥 RAEVUNUD LOHE! Väldi tuld ja korja ⚡ mõõku!";
+        } else {
+          statusPill.className = hero.hasShield ? "shield" : "boss";
+          statusPill.textContent = hero.hasShield
+            ? "🛡️ Võlukilp aktiivne! Korja ⚡ mõõku!"
+            : "⚔️ Korja ⚡ mõõku, et lohet tabada!";
+        }
         return;
       }
 
@@ -1001,7 +1240,7 @@
       if (penaltyNoticeTimer > 0) {
         statusPill.style.display = "block";
         statusPill.className = "";
-        statusPill.textContent = "🐑 Sõitsid lambale otsa! -10 coini!";
+        statusPill.textContent = "🐑 Sõitsid lambale otsa! -15 coini!";
         return;
       }
 
@@ -1083,12 +1322,25 @@
     }
 
     function resetWholeGame() {
+      isPracticeMode = false;
+      deathContext = "DRIVING";
       level = 1;
       score = 0;
       elapsedTime = 0;
       levelStartScore = 0;
       levelStartTime = 0;
       startLevel(1, false);
+    }
+
+    function startBossPractice() {
+      isPracticeMode = true;
+      deathContext = "BOSS";
+      level = 4;
+      score = 0;
+      elapsedTime = 0;
+      levelStartScore = 0;
+      levelStartTime = 0;
+      startBossFight();
     }
 
     function startLevel(lvl, isRetry = false) {
@@ -1115,12 +1367,12 @@
       keyBraking = false;
       touchBraking = false;
       joyActive = false;
-      currentSpeed = cfg.roadSpeed * 0.75;
+      currentSpeed = cfg.roadSpeed * 0.78;
 
-      obstacleTimer = 0.65;
-      coinTimer = 0.25;
+      obstacleTimer = 0.55;
+      coinTimer = 0.22;
       sceneryTimer = 0.15;
-      sheepTimer = 5.5 + Math.random() * 2.5;
+      sheepTimer = 4.5 + Math.random() * 2.2;
       lastSafeLane = 1;
 
       player.lane = 1;
@@ -1130,6 +1382,7 @@
 
       initScenery();
       overlay.classList.add("hidden");
+      practiceBtn.style.display = "none";
       secondaryBtn.style.display = "none";
       SFX.click();
       updateHUD();
@@ -1142,14 +1395,15 @@
       obstacles = [];
       bigSheep = null;
       penaltyNoticeTimer = 0;
-      invulnerableTimer = 2.6;
+      invulnerableTimer = 2.2;
       keyBraking = false;
       touchBraking = false;
       currentSpeed = LEVEL_CONFIG[level].roadSpeed * 0.65;
-      obstacleTimer = 1.4;
+      obstacleTimer = 1.25;
 
       state = "PLAYING";
       overlay.classList.add("hidden");
+      practiceBtn.style.display = "none";
       secondaryBtn.style.display = "none";
       lastTimestamp = performance.now();
       SFX.revive();
@@ -1159,7 +1413,7 @@
     }
 
     // =========================================================
-    // LISAÜLESANDE (SIDEQUEST) KÄIVITAMINE PÄRAST ETAPPI
+    // LISAÜLESANDE (SIDEQUEST) KÄIVITAMINE
     // =========================================================
     function startSidequest() {
       state = "SIDEQUEST";
@@ -1191,15 +1445,18 @@
       hero.walkCycle = 0;
       hero.facing = 1;
       hero.hasRope = false;
-      hero.mounted = false;
+      hero.hasShield = false;
+      hero.dashTimer = 0;
+      hero.dashCooldown = 0;
+      hero.dashTrail = [];
 
       const ditchRight = questDitch.x + questDitch.width;
       const meadowWidth = Math.max(80, W - ditchRight - 24);
       const ropeSpots = {
-        1: { x: ditchRight + meadowWidth * 0.68, y: H * 0.25 },
-        2: { x: Math.max(24, roadLeft * 0.45), y: H * 0.28 },
-        3: { x: ditchRight + meadowWidth * 0.65, y: H * 0.76 },
-        4: { x: Math.max(24, roadLeft * 0.48), y: H * 0.72 }
+        1: { x: ditchRight + meadowWidth * 0.72, y: H * 0.24 },
+        2: { x: Math.max(24, roadLeft * 0.45), y: H * 0.25 },
+        3: { x: ditchRight + meadowWidth * 0.72, y: H * 0.78 },
+        4: { x: Math.max(24, roadLeft * 0.45), y: H * 0.75 }
       };
       const spot = ropeSpots[level] || { x: ditchRight + 50, y: H * 0.3 };
       questRope = {
@@ -1245,8 +1502,301 @@
       updateStatusPill();
     }
 
+    // =========================================================
+    // SUUREMÕISA LOSSI LOHEVÕITLUSE (BOSS FIGHT) KÄIVITAMINE
+    // =========================================================
+    function showBossIntro() {
+      state = "BOSS_INTRO";
+      resize();
+      joyActive = false;
+      SFX.dragonRoar();
+      updateHUD();
+      updateStatusPill();
+
+      showOverlay(
+        "SUUREMÕISA LOSS — FINAAL 🏰",
+        "Suur Lohe valvab Printsessi! 🐉",
+        "Suur hobune tõi su otse <strong>Suuremõisa lossi</strong> õuele! Printsess on lossi ukse ees maagilises puuris kinni, aga tema ees seisab vihane <strong>suur lohe</strong>.<br><br>" +
+        "⚔️ <strong>Rünnak:</strong> Korja hoovist kuldseid <strong>⚡ võlumõõku</strong> (12 tabamust!).<br>" +
+        "💨 <strong>Põiklemishüpe:</strong> Vajuta <strong>Space / Shift</strong> (või <strong>💨 HÜPE</strong>) — hüppe ajal ei tee tuli sulle viga!<br>" +
+        "🛡️ <strong>Haruldane kilp:</strong> Korja hoovi ilmuv võlukilp, mis kaitseb sind ühe tabamuse eest!",
+        "Astu lohele vastu! ⚔️",
+        true,
+        "#f87171"
+      );
+    }
+
+    function startBossFight() {
+      if (isPracticeMode) {
+        score = 0;
+        elapsedTime = 0;
+      }
+
+      state = "BOSS_FIGHT";
+      resize();
+      joyActive = false;
+      keyBraking = false;
+      touchBraking = false;
+      particles = [];
+      bossFireballs = [];
+      bossMeteors = [];
+      bossSwords = [];
+      bossShields = [];
+      bossBolts = [];
+      screenShake = 0;
+
+      hero.x = W / 2;
+      hero.y = H - 140;
+      hero.vx = 0;
+      hero.vy = 0;
+      hero.facing = 1;
+      hero.lastDirX = 1;
+      hero.lastDirY = 0;
+      hero.hp = 3;
+      hero.maxHp = 3;
+      hero.invuln = 1.2;
+      hero.hasRope = false;
+      hero.dashTimer = 0;
+      hero.dashCooldown = 0;
+      hero.dashTrail = [];
+      hero.hasShield = false;
+      hero.shieldPulse = 0;
+
+      dragon.x = W / 2;
+      dragon.baseY = Math.min(255, Math.max(225, H * 0.34));
+      dragon.y = dragon.baseY;
+      dragon.dir = 1;
+      dragon.hp = 12;
+      dragon.maxHp = 12;
+      dragon.phase = 1;
+      dragon.wingPhase = 0;
+      dragon.attackTimer = 1.1;
+      dragon.swoopState = "NONE";
+      dragon.swoopTimer = 0;
+      dragon.hitFlash = 0;
+      dragon.dead = false;
+
+      princess.x = W / 2;
+      princess.y = 176;
+      princess.freed = false;
+
+      bossSwordTimer = 1.2;
+      bossShieldTimer = 7.5 + Math.random() * 3.5;
+      bossBannerFlash = 2.4;
+      bossBannerStyle = "boss";
+      bossMessage = "🐉 Lohe ründab! Korja ⚡ mõõk ja kasuta 💨 hüpet!";
+
+      overlay.classList.add("hidden");
+      practiceBtn.style.display = "none";
+      secondaryBtn.style.display = "none";
+      spawnBossSword();
+      SFX.dragonRoar();
+      updateHUD();
+      updateStatusPill();
+    }
+
+    function triggerHeroDash() {
+      if (state !== "BOSS_FIGHT" || dragon.dead) return;
+      if (hero.dashCooldown > 0 || hero.dashTimer > 0) return;
+
+      let dx = 0;
+      let dy = 0;
+      if (keysDown["ArrowLeft"] || keysDown["a"] || keysDown["A"]) dx -= 1;
+      if (keysDown["ArrowRight"] || keysDown["d"] || keysDown["D"]) dx += 1;
+      if (keysDown["ArrowUp"] || keysDown["w"] || keysDown["W"]) dy -= 1;
+      if (keysDown["ArrowDown"] || keysDown["s"] || keysDown["S"]) dy += 1;
+
+      if (joyActive) {
+        const jx = joyCurrX - joyOriginX;
+        const jy = joyCurrY - joyOriginY;
+        const dist = Math.hypot(jx, jy);
+        if (dist > 6) {
+          dx = jx / dist;
+          dy = jy / dist;
+        }
+      }
+
+      const len = Math.hypot(dx, dy);
+      if (len > 0.05) {
+        hero.dashDirX = dx / len;
+        hero.dashDirY = dy / len;
+      } else {
+        const lastLen = Math.hypot(hero.lastDirX, hero.lastDirY);
+        hero.dashDirX = lastLen > 0.05 ? hero.lastDirX / lastLen : hero.facing;
+        hero.dashDirY = lastLen > 0.05 ? hero.lastDirY / lastLen : 0;
+      }
+
+      hero.dashTimer = hero.dashDuration;
+      hero.dashCooldown = hero.dashMaxCooldown;
+      if (Math.abs(hero.dashDirX) > 0.1) {
+        hero.facing = hero.dashDirX > 0 ? 1 : -1;
+      }
+
+      SFX.dash();
+      spawnParticles(hero.x, hero.y, "#38bdf8", 10);
+      updateDashButton();
+    }
+
+    function spawnBossSword() {
+      if (dragon.dead || bossSwords.length >= 2) return;
+      const minY = Math.max(295, dragon.baseY + 75);
+      const maxY = H - 118;
+      let sx = 40 + Math.random() * Math.max(40, W - 80);
+      let sy = minY + Math.random() * Math.max(40, maxY - minY);
+
+      if (Math.hypot(sx - hero.x, sy - hero.y) < 75) {
+        sx = hero.x < W / 2 ? W - 65 : 65;
+      }
+
+      bossSwords.push({
+        x: sx,
+        y: sy,
+        pulse: Math.random() * Math.PI * 2,
+        life: 8.5
+      });
+    }
+
+    function spawnBossShield() {
+      if (dragon.dead || hero.hasShield || bossShields.length >= 1) return;
+      const minY = Math.max(300, dragon.baseY + 80);
+      const maxY = H - 120;
+      let sx = 44 + Math.random() * Math.max(40, W - 88);
+      let sy = minY + Math.random() * Math.max(40, maxY - minY);
+
+      if (Math.hypot(sx - hero.x, sy - hero.y) < 95) {
+        sx = hero.x < W / 2 ? W - 62 : 62;
+      }
+
+      bossShields.push({
+        x: sx,
+        y: sy,
+        pulse: 0,
+        life: 7.2
+      });
+      bossBannerFlash = 2.0;
+      bossBannerStyle = "shield";
+      bossMessage = "🛡️ Hoovi ilmus haruldane võlukilp! Korja kiiresti üles!";
+      spawnParticles(sx, sy, "#22d3ee", 12);
+    }
+
+    function triggerDragonAttack() {
+      const enraged = dragon.phase === 2;
+      const roll = Math.random();
+
+      if (enraged && roll < 0.28) {
+        dragon.swoopState = "WARN";
+        dragon.swoopTimer = 0.72;
+        dragon.swoopX = Math.max(48, Math.min(W - 48, hero.x));
+        SFX.dragonRoar();
+        bossBannerFlash = 1.2;
+        bossBannerStyle = "boss";
+        bossMessage = "🔥 HOIA EEST! Kasuta 💨 hüpet lohe sööstu eest!";
+        return;
+      }
+
+      if (roll < (enraged ? 0.56 : 0.42)) {
+        const count = enraged ? 7 : 5;
+        const spread = enraged ? 1.55 : 1.15;
+        const baseAngle = Math.atan2(hero.y - (dragon.y + 18), hero.x - dragon.x);
+        const speed = enraged ? 275 : 225;
+
+        for (let i = 0; i < count; i++) {
+          const offset = (i / (count - 1) - 0.5) * spread;
+          const a = baseAngle + offset;
+          bossFireballs.push({
+            x: dragon.x,
+            y: dragon.y + 18,
+            vx: Math.cos(a) * speed,
+            vy: Math.sin(a) * speed,
+            r: enraged ? 9.5 : 8.5
+          });
+        }
+        SFX.fireball();
+      } else if (roll < (enraged ? 0.80 : 0.74)) {
+        const count = enraged ? 6 : 4;
+        const minY = Math.max(270, dragon.baseY + 55);
+        const maxY = H - 102;
+
+        for (let i = 0; i < count; i++) {
+          const mx = i === 0
+            ? hero.x + (Math.random() - 0.5) * 24
+            : 34 + Math.random() * (W - 68);
+          const my = i === 0
+            ? Math.max(minY, Math.min(maxY, hero.y + (Math.random() - 0.5) * 24))
+            : minY + Math.random() * Math.max(40, maxY - minY);
+
+          bossMeteors.push({
+            x: Math.max(30, Math.min(W - 30, mx)),
+            y: my,
+            radius: enraged ? 38 : 34,
+            timer: enraged ? 0.74 : 0.92,
+            maxTimer: enraged ? 0.74 : 0.92,
+            exploded: false,
+            boomTimer: 0.28
+          });
+        }
+        SFX.meteorWarn();
+      } else {
+        const baseAngle = Math.atan2(hero.y - (dragon.y + 18), hero.x - dragon.x);
+        const shots = enraged ? 4 : 3;
+        for (let i = 0; i < shots; i++) {
+          const speed = (enraged ? 310 : 255) + i * 32;
+          const jitter = (Math.random() - 0.5) * 0.14;
+          bossFireballs.push({
+            x: dragon.x,
+            y: dragon.y + 18,
+            vx: Math.cos(baseAngle + jitter) * speed,
+            vy: Math.sin(baseAngle + jitter) * speed,
+            r: 9
+          });
+        }
+        SFX.fireball();
+      }
+    }
+
+    function damageHeroInBoss() {
+      // Põiklemishüppe ajal ja lühikese haavamatuse ajal kahju ei saa
+      if (hero.invuln > 0 || hero.dashTimer > 0 || dragon.dead) return;
+
+      // Haruldane kilp neelab ühe tabamuse
+      if (hero.hasShield) {
+        hero.hasShield = false;
+        hero.invuln = 1.25;
+        screenShake = 0.22;
+        SFX.shieldBreak();
+        spawnParticles(hero.x, hero.y, "#22d3ee", 20);
+        bossBannerFlash = 2.0;
+        bossBannerStyle = "shield";
+        bossMessage = "🛡️ Võlukilp kaitses sind lohe tabamuse eest!";
+        return;
+      }
+
+      hero.hp--;
+      hero.invuln = 1.35;
+      screenShake = 0.35;
+      SFX.playerHit();
+      spawnParticles(hero.x, hero.y, "#ef4444", 16);
+
+      if (hero.hp <= 0) {
+        deathContext = "BOSS";
+        state = "GAME_OVER";
+        joyActive = false;
+        updateHUD();
+        updateStatusPill();
+        showOverlay(
+          isPracticeMode ? "HARJUTUS — KAOTASID 💀" : "SUUREMÕISA LOSS — KAOTASID 💀",
+          "Suur Lohe sai su kätte! 🔥",
+          `Lohe tegi sulle otsa peale (lohel jäi alles <strong>${dragon.hp} / ${dragon.maxHp} HP</strong>).<br><br>Kasuta <strong>💨 põiklemishüpet</strong> tulekeradest läbi sööstmiseks ja korja <strong>🛡️ haruldast kilpi</strong>!`,
+          "Proovi lohevõitlust uuesti ⚔️",
+          true,
+          "#f87171",
+          "Alusta täismängu 1. tasemelt"
+        );
+      }
+    }
+
     function togglePause() {
-      if (state === "PLAYING" || state === "SIDEQUEST") {
+      if (state === "PLAYING" || state === "SIDEQUEST" || state === "BOSS_FIGHT") {
         previousActiveState = state;
         keyBraking = false;
         touchBraking = false;
@@ -1255,11 +1805,16 @@
         SFX.click();
         updateHUD();
         updateStatusPill();
-        const zone = getCurrentZone();
-        const descText =
-          previousActiveState === "SIDEQUEST"
-            ? `${LEVEL_CONFIG[level].questTitle}<br>Otsi nöör üles ja tõmba loomad kraavist välja.`
-            : `${zone.banner}<br>Vajuta allolevat nuppu, et sõitu jätkata.`;
+
+        let descText = `${getCurrentZone().banner}<br>Vajuta allolevat nuppu, et mängu jätkata.`;
+        let secText = "Alusta seda taset uuesti";
+
+        if (previousActiveState === "SIDEQUEST") {
+          descText = `${LEVEL_CONFIG[level].questTitle}<br>Otsi nöör üles ja tõmba loomad kraavist välja.`;
+        } else if (previousActiveState === "BOSS_FIGHT") {
+          descText = `🏰 Suuremõisa lossi lohevõitlus${isPracticeMode ? " (harjutusrežiim)" : ""}.<br>Lohel on alles <strong>${dragon.hp} / ${dragon.maxHp} HP</strong>.`;
+          secText = "Alusta lohevõitlust uuesti";
+        }
 
         showOverlay(
           "Tee ümber Hiiumaa",
@@ -1268,11 +1823,12 @@
           "Jätka mängu",
           true,
           "#fbbf24",
-          "Alusta seda taset uuesti"
+          secText
         );
       } else if (state === "PAUSED") {
         state = previousActiveState;
         overlay.classList.add("hidden");
+        practiceBtn.style.display = "none";
         secondaryBtn.style.display = "none";
         lastTimestamp = performance.now();
         SFX.click();
@@ -1288,9 +1844,14 @@
       overlayTitle.style.color = titleColor;
       overlayDesc.innerHTML = desc;
       overlayBtn.textContent = btnText;
+      practiceBtn.style.display = "none";
 
       if (showStats) {
-        statLevelPts.textContent = `${levelCoins} / ${cfg.goalCoins}`;
+        if (state === "BOSS_INTRO" || state === "BOSS_FIGHT" || deathContext === "BOSS" || state === "WIN") {
+          statLevelPts.textContent = dragon.dead ? "Lohe alistatud! 👑" : `Lohe HP: ${dragon.hp}/${dragon.maxHp}`;
+        } else {
+          statLevelPts.textContent = `${levelCoins} / ${cfg.goalCoins}`;
+        }
         statScore.textContent = score;
         statTime.textContent = formatTime(elapsedTime);
         overlayStats.style.display = "block";
@@ -1331,14 +1892,14 @@
       bigSheep = {
         x: roadLeft + roadWidth * 0.5,
         y: -75,
-        width: roadWidth * 0.78,
+        width: roadWidth * 0.8,
         height: 54,
         walkPhase: 0,
         clearing: false,
         cleared: false,
         hit: false
       };
-      obstacleTimer = Math.max(obstacleTimer, 1.8);
+      obstacleTimer = Math.max(obstacleTimer, 1.5);
       SFX.sheepBaa(0.95);
     }
 
@@ -1346,7 +1907,8 @@
       if (bigSheep || state !== "PLAYING") return;
 
       const cfg = LEVEL_CONFIG[level];
-      const count = 1 + Math.floor(Math.random() * cfg.maxObstaclesPerWave);
+      const minCount = level >= 3 ? 2 : 1;
+      const count = minCount + Math.floor(Math.random() * (cfg.maxObstaclesPerWave - minCount + 1));
 
       const possibleSafe = [lastSafeLane];
       if (lastSafeLane > 0) possibleSafe.push(lastSafeLane - 1);
@@ -1364,14 +1926,14 @@
       const colors = ["#ef4444", "#f97316", "#a855f7", "#e11d48", "#eab308"];
 
       for (const lane of chosen) {
-        const isCone = Math.random() < 0.28;
-        const w = isCone ? laneWidth * 0.42 : Math.min(laneWidth * 0.58, 44);
+        const isCone = Math.random() < 0.25;
+        const w = isCone ? laneWidth * 0.44 : Math.min(laneWidth * 0.6, 45);
         const h = isCone ? w : w * 1.65;
 
         obstacles.push({
           lane,
           x: getLaneCenter(lane),
-          y: -h - Math.random() * 20,
+          y: -h - Math.random() * 18,
           width: w,
           height: h,
           type: isCone ? "cone" : "car",
@@ -1407,14 +1969,14 @@
     function spawnParticles(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const speed = 55 + Math.random() * 90;
+        const speed = 55 + Math.random() * 105;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life: 0.42,
-          maxLife: 0.42,
+          life: 0.45,
+          maxLife: 0.45,
           color
         });
       }
@@ -1436,10 +1998,11 @@
     function update(dt) {
       windmillAngle += dt * 1.8;
       updateParticles(dt);
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
 
       if (state === "STOPPING_FOR_QUEST") {
         elapsedTime += dt;
-        currentSpeed = Math.max(0, currentSpeed - 650 * dt);
+        currentSpeed = Math.max(0, currentSpeed - 720 * dt);
         roadOffset = (roadOffset + currentSpeed * dt) % 60;
         waveOffset = (waveOffset + currentSpeed * 0.45 * dt) % 80;
 
@@ -1473,24 +2036,24 @@
         return;
       }
 
+      if (state === "BOSS_FIGHT") {
+        updateBossFight(dt);
+        return;
+      }
+
       if (state !== "PLAYING") return;
 
       const cfg = LEVEL_CONFIG[level];
       elapsedTime += dt;
 
-      if (penaltyNoticeTimer > 0) {
-        penaltyNoticeTimer = Math.max(0, penaltyNoticeTimer - dt);
-      }
-      if (invulnerableTimer > 0) {
-        invulnerableTimer = Math.max(0, invulnerableTimer - dt);
-      }
+      if (penaltyNoticeTimer > 0) penaltyNoticeTimer = Math.max(0, penaltyNoticeTimer - dt);
+      if (invulnerableTimer > 0) invulnerableTimer = Math.max(0, invulnerableTimer - dt);
 
-      // Kiirus ja pidurdamine
       if (isBraking()) {
         if (currentSpeed > 60) SFX.brake();
-        currentSpeed = Math.max(0, currentSpeed - 1500 * dt);
+        currentSpeed = Math.max(0, currentSpeed - 1650 * dt);
       } else {
-        currentSpeed = Math.min(cfg.roadSpeed, currentSpeed + 920 * dt);
+        currentSpeed = Math.min(cfg.roadSpeed, currentSpeed + 1020 * dt);
       }
 
       const speedRatio = cfg.roadSpeed > 0 ? currentSpeed / cfg.roadSpeed : 0;
@@ -1499,48 +2062,45 @@
       waveOffset = (waveOffset + currentSpeed * 0.45 * dt) % 80;
 
       const diff = player.targetX - player.x;
-      player.x += diff * Math.min(1, dt * 17);
+      player.x += diff * Math.min(1, dt * 21);
       player.tilt = Math.max(-0.22, Math.min(0.22, diff * 0.004 * Math.max(0.3, speedRatio)));
 
-      obstacleTimer -= dt * Math.max(0.15, speedRatio);
+      obstacleTimer -= dt * Math.max(0.18, speedRatio);
       if (obstacleTimer <= 0) {
         spawnObstacleWave();
-        obstacleTimer = cfg.obstacleInterval * (0.88 + Math.random() * 0.24);
+        obstacleTimer = cfg.obstacleInterval * (0.86 + Math.random() * 0.22);
       }
 
       coinTimer -= dt * speedRatio;
       if (coinTimer <= 0 && currentSpeed > 40) {
         spawnCoin();
-        coinTimer = cfg.coinInterval * (0.85 + Math.random() * 0.3);
+        coinTimer = cfg.coinInterval * (0.85 + Math.random() * 0.28);
       }
 
       sceneryTimer -= dt * speedRatio;
       if (sceneryTimer <= 0 && currentSpeed > 20) {
         spawnSceneryItem(-80);
-        sceneryTimer = 0.44;
+        sceneryTimer = 0.42;
       }
 
       if (!bigSheep && currentSpeed > cfg.roadSpeed * 0.6) {
         sheepTimer -= dt;
         if (sheepTimer <= 0) {
           spawnBigSheep();
-          sheepTimer = cfg.sheepInterval * (0.85 + Math.random() * 0.3);
+          sheepTimer = cfg.sheepInterval * (0.84 + Math.random() * 0.28);
         }
       }
 
       for (let i = scenery.length - 1; i >= 0; i--) {
         scenery[i].y += currentSpeed * dt;
-        if (scenery[i].y > H + 100) {
-          scenery.splice(i, 1);
-        }
+        if (scenery[i].y > H + 100) scenery.splice(i, 1);
       }
 
-      const pLeft = player.x - player.width * 0.37;
-      const pRight = player.x + player.width * 0.37;
-      const pTop = player.y - player.height * 0.39;
-      const pBottom = player.y + player.height * 0.39;
+      const pLeft = player.x - player.width * 0.38;
+      const pRight = player.x + player.width * 0.38;
+      const pTop = player.y - player.height * 0.4;
+      const pBottom = player.y + player.height * 0.4;
 
-      // Suur lammas teel
       if (bigSheep) {
         bigSheep.y += currentSpeed * dt;
         bigSheep.walkPhase += dt * (bigSheep.hit ? 18 : 9);
@@ -1550,7 +2110,7 @@
         }
 
         if (bigSheep.clearing) {
-          bigSheep.x += 230 * dt;
+          bigSheep.x += 235 * dt;
           if (bigSheep.x - bigSheep.width * 0.4 > roadLeft + roadWidth + 20) {
             bigSheep.cleared = true;
             score += 5;
@@ -1559,7 +2119,7 @@
             bigSheep = null;
           }
         } else if (bigSheep.hit) {
-          bigSheep.x += 340 * dt;
+          bigSheep.x += 350 * dt;
           if (bigSheep.x - bigSheep.width * 0.4 > roadLeft + roadWidth + 30 || bigSheep.y - bigSheep.height > H + 60) {
             bigSheep = null;
           }
@@ -1571,8 +2131,8 @@
 
           if (pLeft < sRight && pRight > sLeft && pTop < sBottom && pBottom > sTop) {
             bigSheep.hit = true;
-            levelCoins = Math.max(0, levelCoins - 10);
-            score = Math.max(0, score - 10);
+            levelCoins = Math.max(0, levelCoins - 15);
+            score = Math.max(0, score - 15);
             penaltyNoticeTimer = 2.4;
             SFX.sheepHit();
             spawnParticles(player.x, player.y - 20, "#ef4444");
@@ -1582,27 +2142,23 @@
         }
       }
 
-      // Takistused
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const obs = obstacles[i];
         obs.y += currentSpeed * dt;
 
-        const oLeft = obs.x - obs.width * 0.41;
-        const oRight = obs.x + obs.width * 0.41;
-        const oTop = obs.y - obs.height * 0.41;
-        const oBottom = obs.y + obs.height * 0.41;
+        const oLeft = obs.x - obs.width * 0.42;
+        const oRight = obs.x + obs.width * 0.42;
+        const oTop = obs.y - obs.height * 0.42;
+        const oBottom = obs.y + obs.height * 0.42;
 
         if (invulnerableTimer <= 0 && pLeft < oRight && pRight > oLeft && pTop < oBottom && pBottom > oTop) {
-          handleDeath();
+          handleDrivingDeath();
           return;
         }
 
-        if (obs.y - obs.height > H + 40) {
-          obstacles.splice(i, 1);
-        }
+        if (obs.y - obs.height > H + 40) obstacles.splice(i, 1);
       }
 
-      // Coinid
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
         c.y += currentSpeed * dt;
@@ -1634,25 +2190,23 @@
           continue;
         }
 
-        if (c.y - c.radius > H + 30) {
-          coins.splice(i, 1);
-        }
+        if (c.y - c.radius > H + 30) coins.splice(i, 1);
       }
 
       updateHUD();
       updateStatusPill();
     }
 
-    // =========================================================
-    // LISAÜLESANDE (FREE POV JALA LIIKUMISE) UUENDUS
-    // =========================================================
-    function updateSidequest(dt) {
-      elapsedTime += dt;
-      waveOffset = (waveOffset + 25 * dt) % 80;
-      questRope.pulse += dt * 5;
-
-      if (questBannerFlash > 0) {
-        questBannerFlash = Math.max(0, questBannerFlash - dt);
+    function readHeroMovement(dt, minY, maxY) {
+      // Kui põiklemishüpe on aktiivne, liigub kangelane suure kiirusega
+      if (hero.dashTimer > 0) {
+        hero.dashTimer = Math.max(0, hero.dashTimer - dt);
+        hero.dashTrail.push({ x: hero.x, y: hero.y, alpha: 0.7 });
+        hero.x += hero.dashDirX * hero.dashSpeed * dt;
+        hero.y += hero.dashDirY * hero.dashSpeed * dt;
+        hero.x = Math.max(18, Math.min(W - 18, hero.x));
+        hero.y = Math.max(minY, Math.min(maxY, hero.y));
+        return;
       }
 
       let moveX = 0;
@@ -1667,8 +2221,8 @@
         const dx = joyCurrX - joyOriginX;
         const dy = joyCurrY - joyOriginY;
         const dist = Math.hypot(dx, dy);
-        if (dist > 8) {
-          const strength = Math.min(1, dist / 42);
+        if (dist > 6) {
+          const strength = Math.min(1, dist / 40);
           moveX = (dx / dist) * strength;
           moveY = (dy / dist) * strength;
         }
@@ -1684,7 +2238,9 @@
       if (Math.hypot(hero.vx, hero.vy) > 5) {
         hero.x += hero.vx * dt;
         hero.y += hero.vy * dt;
-        hero.walkCycle += dt * 12;
+        hero.walkCycle += dt * 13;
+        hero.lastDirX = moveX;
+        hero.lastDirY = moveY;
         SFX.step();
         if (Math.abs(hero.vx) > 8) {
           hero.facing = hero.vx > 0 ? 1 : -1;
@@ -1692,9 +2248,18 @@
       }
 
       hero.x = Math.max(18, Math.min(W - 18, hero.x));
-      hero.y = Math.max(105, Math.min(H - 68, hero.y));
+      hero.y = Math.max(minY, Math.min(maxY, hero.y));
+    }
 
-      // 1. Nööri üleskorjamine
+    function updateSidequest(dt) {
+      elapsedTime += dt;
+      waveOffset = (waveOffset + 25 * dt) % 80;
+      questRope.pulse += dt * 5;
+
+      if (questBannerFlash > 0) questBannerFlash = Math.max(0, questBannerFlash - dt);
+
+      readHeroMovement(dt, 105, H - 68);
+
       if (!questRope.collected) {
         const distRope = Math.hypot(hero.x - questRope.x, hero.y - questRope.y);
         if (distRope < 34) {
@@ -1708,7 +2273,6 @@
         }
       }
 
-      // 2. Kraavis olevate loomade päästmine nööriga
       for (const a of questAnimals) {
         a.bob += dt * 5;
         if (a.rescued) {
@@ -1719,7 +2283,7 @@
         if (hero.hasRope) {
           const distAnimal = Math.hypot(hero.x - a.x, hero.y - a.y);
           if (distAnimal < 52) {
-            a.pullProgress += dt * 2.1;
+            a.pullProgress += dt * 1.9;
             SFX.pullTick();
             if (a.pullProgress >= 1) {
               a.rescued = true;
@@ -1738,7 +2302,6 @@
         }
       }
 
-      // 3. Kontrolli, kas kõik loomad on päästetud
       const allRescued = questAnimals.every((a) => a.rescued);
       if (allRescued) {
         questFinishTimer += dt;
@@ -1753,16 +2316,16 @@
             flyHorse = {
               x: giant.x,
               y: giant.y,
-              vx: 115,
-              vy: -175,
+              vx: 75,
+              vy: -145,
               wingPhase: 0
             };
             flyClouds = [
-              { x: W * 0.25, y: H * 0.22, s: 1.1 },
-              { x: W * 0.75, y: H * 0.16, s: 0.9 },
-              { x: W * 0.55, y: H * 0.42, s: 1.25 }
+              { x: W * 0.22, y: H * 0.26, s: 1.05 },
+              { x: W * 0.78, y: H * 0.22, s: 0.9 },
+              { x: W * 0.52, y: H * 0.48, s: 1.15 }
             ];
-            score += 25;
+            score += 20;
             SFX.flyMagic();
             spawnParticles(giant.x, giant.y, "#fde047", 18);
           }
@@ -1790,40 +2353,288 @@
     }
 
     // =========================================================
-    // 4. LEVELI LÕPP: SUURE HOBUSEGA ÄRALENDAMINE
+    // 4. TASEME LÕPP: LEND SUUREMÕISA LOSSI
     // =========================================================
     function updateFlyingAway(dt) {
       elapsedTime += dt;
       flyTimer += dt;
       flyHorse.wingPhase += dt * 11;
 
-      flyHorse.x += (flyHorse.vx + flyTimer * 35) * dt;
-      flyHorse.y += (flyHorse.vy - flyTimer * 55) * dt;
+      const targetX = W * 0.5;
+      const targetY = 145;
+      flyHorse.x += (targetX - flyHorse.x) * Math.min(1, dt * 1.45);
+      flyHorse.y += (targetY - flyHorse.y) * Math.min(1, dt * 1.15);
 
       if (Math.random() < 0.45) {
-        spawnParticles(flyHorse.x - 16, flyHorse.y + 12, "#fef08a", 3);
+        spawnParticles(flyHorse.x - 14, flyHorse.y + 10, "#fef08a", 2);
       }
 
       updateHUD();
       updateStatusPill();
 
-      if (flyTimer >= 2.8 || flyHorse.y < -90) {
-        state = "WIN";
-        SFX.winFanfare();
-        updateHUD();
-        updateStatusPill();
-        showOverlay(
-          "TEE ÜMBER HIIUMAA LÄBI!",
-          "Lendasid suure hobusega ära! 🪽🏆",
-          "Päästsid kraavist suure hobuse, hüppasid talle selga ja lendasid koos üle Hiiumaa taevasse!<br><br><strong>Mäng on läbi – palju õnne!</strong>",
-          "Mängi uuesti",
-          true,
-          "#fbbf24"
-        );
+      if (flyTimer >= 2.7) {
+        showBossIntro();
       }
     }
 
-    function handleDeath() {
+    // =========================================================
+    // SUUREMÕISA LOSSI LOHEVÕITLUSE UUENDUS (DASH + KILP!)
+    // =========================================================
+    function updateBossFight(dt) {
+      elapsedTime += dt;
+      princess.wavePhase += dt * 6;
+      hero.shieldPulse += dt * 6;
+
+      if (hero.invuln > 0) hero.invuln = Math.max(0, hero.invuln - dt);
+      if (hero.dashCooldown > 0) hero.dashCooldown = Math.max(0, hero.dashCooldown - dt);
+      if (dragon.hitFlash > 0) dragon.hitFlash = Math.max(0, dragon.hitFlash - dt);
+      if (bossBannerFlash > 0) bossBannerFlash = Math.max(0, bossBannerFlash - dt);
+
+      // Põiklemishüppe varjujälje hajumine
+      for (let i = hero.dashTrail.length - 1; i >= 0; i--) {
+        hero.dashTrail[i].alpha -= dt * 3.8;
+        if (hero.dashTrail[i].alpha <= 0) hero.dashTrail.splice(i, 1);
+      }
+
+      const topLimit = dragon.dead ? 172 : Math.max(255, dragon.baseY + 35);
+      readHeroMovement(dt, topLimit, H - 96);
+
+      if (dragon.dead) {
+        const distPrincess = Math.hypot(hero.x - princess.x, hero.y - princess.y);
+        if (distPrincess < 38) {
+          princess.freed = true;
+          score += 100;
+          state = "WIN";
+          joyActive = false;
+          SFX.winFanfare();
+          spawnParticles(princess.x, princess.y, "#fde047", 24);
+          updateHUD();
+          updateStatusPill();
+
+          if (isPracticeMode) {
+            showOverlay(
+              "HARJUTUS LÄBITUD! 🐉🏆",
+              "Alistasid Suuremõisa lohe! 👑",
+              "Suurepärane! Said harjutusrežiimis suurest lohest jagu ja päästsid printsessi.<br><br>Kas tahad lohet veel harjutada või panna end proovile kogu <strong>Tee ümber Hiiumaa</strong> seikluses?",
+              "Harjuta lohevõitlust uuesti ⚔️",
+              true,
+              "#fbbf24",
+              "Alusta täismängu 1. tasemelt"
+            );
+          } else {
+            showOverlay(
+              "SUUREMÕISA LOSS ON VABA! 👑🏆",
+              "Päästsid Printsessi! 🎉",
+              "Läbisid tee ümber Hiiumaa, lendasid suure hobusega <strong>Suuremõisa lossi</strong>, alistasid hirmsa lohe ja vabastasid printsessi!<br><br><strong>Oled tõeline Hiiumaa kangelane!</strong>",
+              "Mängi uuesti",
+              true,
+              "#fbbf24"
+            );
+          }
+          return;
+        }
+        updateHUD();
+        updateStatusPill();
+        return;
+      }
+
+      const enraged = dragon.phase === 2;
+      dragon.wingPhase += dt * (enraged ? 13 : 8.5);
+
+      if (dragon.swoopState === "NONE") {
+        const patrolSpeed = enraged ? 205 : 130;
+        dragon.x += dragon.dir * patrolSpeed * dt;
+        if (dragon.x > W - 56) {
+          dragon.x = W - 56;
+          dragon.dir = -1;
+        } else if (dragon.x < 56) {
+          dragon.x = 56;
+          dragon.dir = 1;
+        }
+        dragon.y = dragon.baseY + Math.sin(dragon.wingPhase * 0.5) * 9;
+
+        dragon.attackTimer -= dt;
+        if (dragon.attackTimer <= 0) {
+          triggerDragonAttack();
+          dragon.attackTimer = enraged
+            ? 0.92 + Math.random() * 0.35
+            : 1.38 + Math.random() * 0.42;
+        }
+      } else if (dragon.swoopState === "WARN") {
+        dragon.x += (dragon.swoopX - dragon.x) * Math.min(1, dt * 10);
+        dragon.swoopTimer -= dt;
+        if (dragon.swoopTimer <= 0) {
+          dragon.swoopState = "DOWN";
+          SFX.fireball();
+        }
+      } else if (dragon.swoopState === "DOWN") {
+        dragon.y += 610 * dt;
+        if (Math.random() < 0.7) {
+          spawnParticles(dragon.x + (Math.random() - 0.5) * 26, dragon.y - 10, "#f97316", 2);
+        }
+        if (Math.abs(hero.x - dragon.x) < 38 && Math.abs(hero.y - dragon.y) < 36) {
+          damageHeroInBoss();
+          if (state !== "BOSS_FIGHT") return;
+        }
+        if (dragon.y > H - 100) {
+          dragon.swoopState = "RETURN";
+        }
+      } else if (dragon.swoopState === "RETURN") {
+        dragon.y -= 390 * dt;
+        if (dragon.y <= dragon.baseY) {
+          dragon.y = dragon.baseY;
+          dragon.swoopState = "NONE";
+          dragon.attackTimer = 0.85;
+        }
+      }
+
+      // Võlumõõkade ilmumine
+      bossSwordTimer -= dt;
+      if (bossSwordTimer <= 0) {
+        spawnBossSword();
+        bossSwordTimer = enraged ? 2.1 : 2.3;
+      }
+
+      // Haruldase kilbi boonuse ilmumine
+      if (!hero.hasShield && bossShields.length === 0) {
+        bossShieldTimer -= dt;
+        if (bossShieldTimer <= 0) {
+          spawnBossShield();
+          bossShieldTimer = 12.5 + Math.random() * 4.5;
+        }
+      }
+
+      for (let i = bossShields.length - 1; i >= 0; i--) {
+        const sh = bossShields[i];
+        sh.pulse += dt * 7;
+        sh.life -= dt;
+        if (Math.hypot(hero.x - sh.x, hero.y - sh.y) < 28) {
+          hero.hasShield = true;
+          score += 10;
+          SFX.shieldPickup();
+          spawnParticles(sh.x, sh.y, "#22d3ee", 16);
+          bossBannerFlash = 2.4;
+          bossBannerStyle = "shield";
+          bossMessage = "🛡️ Võlukilp aktiivne! Järgmine tabamus ei tee viga!";
+          bossShields.splice(i, 1);
+          continue;
+        }
+        if (sh.life <= 0) bossShields.splice(i, 1);
+      }
+
+      for (let i = bossSwords.length - 1; i >= 0; i--) {
+        const s = bossSwords[i];
+        s.pulse += dt * 7;
+        s.life -= dt;
+        if (Math.hypot(hero.x - s.x, hero.y - s.y) < 28) {
+          bossBolts.push({
+            x: hero.x,
+            y: hero.y - 12,
+            speed: 580
+          });
+          SFX.swordLaunch();
+          spawnParticles(s.x, s.y, "#38bdf8", 10);
+          bossSwords.splice(i, 1);
+          continue;
+        }
+        if (s.life <= 0) bossSwords.splice(i, 1);
+      }
+
+      for (let i = bossBolts.length - 1; i >= 0; i--) {
+        const b = bossBolts[i];
+        const dx = dragon.x - b.x;
+        const dy = dragon.y - b.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 40) {
+          dragon.hp--;
+          dragon.hitFlash = 0.2;
+          score += 15;
+          screenShake = 0.16;
+          SFX.bossHit();
+          spawnParticles(dragon.x, dragon.y, "#38bdf8", 14);
+          bossBolts.splice(i, 1);
+
+          if (dragon.hp <= 6 && dragon.phase === 1 && dragon.hp > 0) {
+            dragon.phase = 2;
+            dragon.attackTimer = 0.6;
+            screenShake = 0.4;
+            SFX.dragonRoar();
+            bossBannerFlash = 2.6;
+            bossBannerStyle = "boss";
+            bossMessage = "🔥 LOHE LÄKS RAEVU! Rünnakud lähevad veel raskemaks!";
+            spawnParticles(dragon.x, dragon.y, "#f97316", 24);
+          }
+
+          if (dragon.hp <= 0) {
+            dragon.hp = 0;
+            dragon.dead = true;
+            dragon.swoopState = "NONE";
+            bossFireballs = [];
+            bossMeteors = [];
+            bossSwords = [];
+            bossShields = [];
+            bossBolts = [];
+            screenShake = 0.55;
+            score += 50;
+            SFX.dragonDefeat();
+            spawnParticles(dragon.x, dragon.y, "#fbbf24", 32);
+            spawnParticles(princess.x, princess.y, "#38bdf8", 20);
+            bossBannerFlash = 3.5;
+            bossBannerStyle = "stopped";
+            bossMessage = "🎉 LOHE ALISTATUD! Jookse lossi uksele printsessi juurde!";
+          }
+          continue;
+        }
+
+        b.x += (dx / dist) * b.speed * dt;
+        b.y += (dy / dist) * b.speed * dt;
+      }
+
+      for (let i = bossFireballs.length - 1; i >= 0; i--) {
+        const f = bossFireballs[i];
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+
+        if (Math.hypot(hero.x - f.x, hero.y - f.y) < f.r + 10) {
+          if (hero.dashTimer <= 0) {
+            bossFireballs.splice(i, 1);
+            damageHeroInBoss();
+            if (state !== "BOSS_FIGHT") return;
+            continue;
+          }
+        }
+
+        if (f.x < -30 || f.x > W + 30 || f.y < 140 || f.y > H + 30) {
+          bossFireballs.splice(i, 1);
+        }
+      }
+
+      for (let i = bossMeteors.length - 1; i >= 0; i--) {
+        const m = bossMeteors[i];
+        if (!m.exploded) {
+          m.timer -= dt;
+          if (m.timer <= 0) {
+            m.exploded = true;
+            SFX.meteorBoom();
+            spawnParticles(m.x, m.y, "#f97316", 12);
+            if (Math.hypot(hero.x - m.x, hero.y - m.y) < m.radius - 2) {
+              damageHeroInBoss();
+              if (state !== "BOSS_FIGHT") return;
+            }
+          }
+        } else {
+          m.boomTimer -= dt;
+          if (m.boomTimer <= 0) bossMeteors.splice(i, 1);
+        }
+      }
+
+      updateHUD();
+      updateStatusPill();
+    }
+
+    function handleDrivingDeath() {
+      deathContext = "DRIVING";
       keyBraking = false;
       touchBraking = false;
       state = "GAME_OVER";
@@ -1839,7 +2650,7 @@
         showOverlay(
           `Avarii (${level}. tase)`,
           "Said surma! 💥",
-          `Sõitsid etapil <strong>${cfg.shortName}</strong> takistusele otsa.<br><br>Saad <strong>kaotada pooled oma punktid</strong> (jääb alles <strong>${nextCoins} coini</strong> ja <strong>${nextScore} skoori</strong>) ning jätkata täpselt samast kohast!`,
+          `Sõitsid etapil <strong>${cfg.shortName}</strong> takistusele otsa.<br><br>Saad <strong>kaotada pooled punktid</strong> (jääb alles <strong>${nextCoins} coini</strong> ja <strong>${nextScore} skoori</strong>) ning jätkata samast kohast!`,
           "Jätka samast kohast (-50% punkte)",
           true,
           "#f87171",
@@ -1921,7 +2732,6 @@
 
     function drawSidequestScene() {
       drawEnvironment();
-
       drawCar(player.x, player.y, player.width, player.height, "#3b82f6", 0, true);
 
       const dx = questDitch.x;
@@ -1929,7 +2739,6 @@
 
       ctx.fillStyle = "#365314";
       ctx.fillRect(dx - 4, 0, dw + 8, H);
-
       ctx.fillStyle = "#0f4c5c";
       ctx.fillRect(dx, 0, dw, H);
 
@@ -1982,7 +2791,11 @@
         drawHero(hero.x, hero.y, hero.walkCycle, hero.facing, hero.hasRope);
       }
 
-      if (joyActive && state === "SIDEQUEST") {
+      drawJoystick();
+    }
+
+    function drawJoystick() {
+      if (joyActive && (state === "SIDEQUEST" || state === "BOSS_FIGHT")) {
         ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1994,6 +2807,608 @@
         ctx.arc(joyCurrX, joyCurrY, 15, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // =========================================================
+    // SUUREMÕISA LOSSI, PRINTSESSI JA LOHE JOONISTAMINE
+    // =========================================================
+    function drawSuuremoisaCastle(yOffset = 0, scale = 1) {
+      ctx.save();
+      ctx.translate(W / 2, yOffset);
+      ctx.scale(scale, scale);
+
+      const cw = Math.min(W - 18, 430);
+      const half = cw / 2;
+
+      ctx.fillStyle = "#7f1d1d";
+      ctx.beginPath();
+      ctx.moveTo(-half - 8, 128);
+      ctx.lineTo(-half + 24, 92);
+      ctx.lineTo(half - 24, 92);
+      ctx.lineTo(half + 8, 128);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(-half, 128, cw, 64);
+
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-58, 122, 116, 70);
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(-64, 124);
+      ctx.lineTo(0, 94);
+      ctx.lineTo(64, 124);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fef9c3";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(0, 112, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef9c3";
+      ctx.fillRect(-half - 2, 126, cw + 4, 4);
+      ctx.fillRect(-58, 126, 6, 66);
+      ctx.fillRect(52, 126, 6, 66);
+
+      ctx.fillStyle = "#1e293b";
+      const winPositions = [-half + 20, -half + 52, -half + 84, half - 98, half - 66, half - 34];
+      for (const wx of winPositions) {
+        if (Math.abs(wx + 7) > 64) {
+          ctx.fillRect(wx, 138, 14, 18);
+          ctx.fillRect(wx, 164, 14, 20);
+          ctx.strokeStyle = "#fef9c3";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(wx, 138, 14, 18);
+          ctx.strokeRect(wx, 164, 14, 20);
+        }
+      }
+
+      ctx.fillStyle = "#451a03";
+      ctx.beginPath();
+      ctx.arc(0, 168, 22, Math.PI, 0);
+      ctx.lineTo(22, 192);
+      ctx.lineTo(-22, 192);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(-34, 192, 68, 7);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(-42, 199, 84, 6);
+
+      ctx.fillStyle = "#0f172a";
+      roundRect(ctx, -56, 130, 112, 15, 4);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 8.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("SUUREMÕISA LOSS", 0, 138);
+
+      ctx.restore();
+    }
+
+    function drawPrincess(x, y, trapped) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const wave = Math.sin(princess.wavePhase) * 3;
+
+      ctx.fillStyle = "#ec4899";
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(-12, 14);
+      ctx.lineTo(12, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#f472b6";
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.lineTo(-6, 14);
+      ctx.lineTo(6, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#fed7aa";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-5, -1);
+      ctx.lineTo(-13, -8 + wave);
+      ctx.moveTo(5, -1);
+      ctx.lineTo(13, -8 - wave);
+      ctx.stroke();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(0, -11, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -10, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(-5, -15);
+      ctx.lineTo(-5, -21);
+      ctx.lineTo(-2, -18);
+      ctx.lineTo(0, -22);
+      ctx.lineTo(2, -18);
+      ctx.lineTo(5, -21);
+      ctx.lineTo(5, -15);
+      ctx.closePath();
+      ctx.fill();
+
+      if (trapped) {
+        ctx.strokeStyle = "rgba(168, 85, 247, 0.85)";
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, -20, -25, 40, 42, 10);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(168, 85, 247, 0.16)";
+        roundRect(ctx, -20, -25, 40, 42, 10);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-8, -25);
+        ctx.lineTo(-8, 17);
+        ctx.moveTo(8, -25);
+        ctx.lineTo(8, 17);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, 22, -26, 36, 15, 6);
+        ctx.fill();
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "bold 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("APPI!", 40, -18.5);
+      } else {
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, -4, 24 + Math.sin(princess.wavePhase) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawDragon() {
+      if (dragon.dead) return;
+
+      if (dragon.swoopState === "WARN" || dragon.swoopState === "DOWN") {
+        ctx.fillStyle = dragon.swoopState === "WARN"
+          ? "rgba(239, 68, 68, 0.26)"
+          : "rgba(249, 115, 22, 0.34)";
+        ctx.fillRect(dragon.swoopX - 38, dragon.baseY, 76, H - dragon.baseY - 70);
+        ctx.strokeStyle = "#f87171";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(dragon.swoopX - 38, dragon.baseY, 76, H - dragon.baseY - 70);
+        ctx.setLineDash([]);
+      }
+
+      ctx.save();
+      ctx.translate(dragon.x, dragon.y);
+
+      const enraged = dragon.phase === 2;
+      const flap = Math.sin(dragon.wingPhase) * 20;
+      const bodyColor = dragon.hitFlash > 0
+        ? "#ffffff"
+        : enraged
+          ? "#7f1d1d"
+          : "#b91c1c";
+      const wingColor = dragon.hitFlash > 0
+        ? "#fde047"
+        : enraged
+          ? "#ea580c"
+          : "#991b1b";
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 34, 42, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (enraged) {
+        ctx.fillStyle = "rgba(249, 115, 22, 0.24)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 56 + Math.sin(dragon.wingPhase) * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = wingColor;
+      ctx.beginPath();
+      ctx.moveTo(-14, -4);
+      ctx.quadraticCurveTo(-56, -34 - flap, -64, 6 - flap * 0.5);
+      ctx.quadraticCurveTo(-40, 14, -14, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(14, -4);
+      ctx.quadraticCurveTo(56, -34 - flap, 64, 6 - flap * 0.5);
+      ctx.quadraticCurveTo(40, 14, 14, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      const tailWag = Math.sin(dragon.wingPhase * 0.8) * 10;
+      ctx.strokeStyle = bodyColor;
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.quadraticCurveTo(tailWag, -36, tailWag * 1.4, -46);
+      ctx.stroke();
+
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = enraged ? "#fb923c" : "#f59e0b";
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 13, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.ellipse(0, 24, 16, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.moveTo(-11, 16);
+      ctx.lineTo(-20, 4);
+      ctx.lineTo(-5, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(11, 16);
+      ctx.lineTo(20, 4);
+      ctx.lineTo(5, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = enraged ? "#fef08a" : "#fde047";
+      ctx.beginPath();
+      ctx.arc(-6, 24, 3.2, 0, Math.PI * 2);
+      ctx.arc(6, 24, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.arc(-6, 25, 1.4, 0, Math.PI * 2);
+      ctx.arc(6, 25, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      roundRect(ctx, -40, -44, 80, 10, 5);
+      ctx.fill();
+      const hpRatio = Math.max(0, dragon.hp / dragon.maxHp);
+      ctx.fillStyle = enraged ? "#f97316" : "#ef4444";
+      roundRect(ctx, -38, -42, 76 * hpRatio, 6, 3);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawShieldPickup(sh) {
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+
+      const glow = 22 + Math.sin(sh.pulse) * 5;
+      ctx.fillStyle = "rgba(34, 211, 238, 0.28)";
+      ctx.beginPath();
+      ctx.arc(0, 0, glow, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (sh.life < 2 && Math.floor(sh.life * 10) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      ctx.fillStyle = "#06b6d4";
+      ctx.strokeStyle = "#ecfeff";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(12, -9);
+      ctx.lineTo(10, 4);
+      ctx.quadraticCurveTo(0, 15, 0, 15);
+      ctx.quadraticCurveTo(0, 15, -10, 4);
+      ctx.lineTo(-12, -9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#cffafe";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(0, 9);
+      ctx.moveTo(-6, -2);
+      ctx.lineTo(6, -2);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#67e8f9";
+      ctx.font = "bold 9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🛡️ KILP", 0, -22);
+
+      ctx.restore();
+    }
+
+    function drawBossArena() {
+      ctx.save();
+      if (screenShake > 0) {
+        const mag = screenShake * 14;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 180);
+      skyGrad.addColorStop(0, dragon.phase === 2 && !dragon.dead ? "#450a0a" : "#1e1b4b");
+      skyGrad.addColorStop(1, dragon.phase === 2 && !dragon.dead ? "#991b1b" : "#312e81");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, 200);
+
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(0, 192, W, H - 192);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.lineWidth = 1;
+      for (let y = 205; y < H; y += 34) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+        for (let x = ((y / 34) % 2) * 24; x < W; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + 34);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(0, 192, 16, H - 192);
+      ctx.fillRect(W - 16, 192, 16, H - 192);
+
+      drawSuuremoisaCastle(0, 1);
+      drawQuestAnimal({ type: "giant_horse", x: 46, y: H - 122, rescued: true, bob: 0, pullProgress: 0 });
+      drawPrincess(princess.x, princess.y, !dragon.dead);
+
+      for (const m of bossMeteors) {
+        if (!m.exploded) {
+          const prog = 1 - m.timer / m.maxTimer;
+          ctx.fillStyle = "rgba(239, 68, 68, 0.2)";
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#f87171";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(249, 115, 22, 0.45)";
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius * prog, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(251, 146, 60, 0.85)";
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius * 1.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (const s of bossSwords) {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        const glow = 19 + Math.sin(s.pulse) * 4;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+        ctx.beginPath();
+        ctx.arc(0, 0, glow, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(-0.5 + Math.sin(s.pulse * 0.6) * 0.12);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(-3, -15, 6, 20);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(-9, 3, 18, 4);
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(-2.5, 7, 5, 7);
+        ctx.restore();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "bold 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("⚡ MÕÕK", s.x, s.y - 22);
+      }
+
+      // Haruldased kilbiboonused maas
+      for (const sh of bossShields) {
+        drawShieldPickup(sh);
+      }
+
+      for (const b of bossBolts) {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawDragon();
+
+      for (const f of bossFireballs) {
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Põiklemishüppe helendav varjujälg
+      for (const tr of hero.dashTrail) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, tr.alpha * 0.6);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.ellipse(tr.x, tr.y, 11, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (hero.invuln <= 0 || hero.dashTimer > 0 || Math.floor(hero.invuln * 14) % 2 === 0) {
+        drawHero(hero.x, hero.y, hero.walkCycle, hero.facing, false);
+      }
+
+      // Aktiivne võlukilbi mull kangelase ümber
+      if (hero.hasShield) {
+        ctx.save();
+        ctx.translate(hero.x, hero.y - 2);
+        const r = 22 + Math.sin(hero.shieldPulse) * 2;
+        ctx.fillStyle = "rgba(34, 211, 238, 0.2)";
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#67e8f9";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Põiklemishüppe efekt kangelase ümber
+      if (hero.dashTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(hero.x, hero.y - 2, 20, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Elude + kilbi indikaator üleval vasakul
+      const badgeW = hero.hasShield ? 110 : 86;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      roundRect(ctx, 14, 204, badgeW, 26, 10);
+      ctx.fill();
+      ctx.strokeStyle = hero.hasShield ? "rgba(103, 232, 249, 0.7)" : "rgba(255, 255, 255, 0.2)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.font = "14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let heartsStr = "";
+      for (let i = 0; i < hero.maxHp; i++) {
+        heartsStr += i < hero.hp ? "❤️" : "🖤";
+      }
+      if (hero.hasShield) heartsStr += " 🛡️";
+      ctx.fillText(heartsStr, 14 + badgeW / 2, 217);
+
+      drawParticles();
+      drawJoystick();
+      ctx.restore();
+    }
+
+    function drawFlyingAwayScene() {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#1e3a8a");
+      grad.addColorStop(0.6, "#38bdf8");
+      grad.addColorStop(1, "#166534");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      const castleScale = 0.55 + Math.min(0.45, flyTimer * 0.17);
+      drawSuuremoisaCastle(10, castleScale);
+
+      for (const c of flyClouds) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.s, c.s);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.beginPath();
+        ctx.arc(-16, 0, 14, 0, Math.PI * 2);
+        ctx.arc(0, -5, 18, 0, Math.PI * 2);
+        ctx.arc(18, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(flyHorse.x, flyHorse.y);
+      ctx.rotate(-0.18);
+
+      const flap = Math.sin(flyHorse.wingPhase) * 16;
+
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.moveTo(-4, -6);
+      ctx.quadraticCurveTo(-24, -36 - flap, 8, -28 - flap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(-24, 6, 12, 4);
+      ctx.fillRect(14, 6, 12, 4);
+
+      ctx.fillStyle = "#d97706";
+      roundRect(ctx, -20, -9, 40, 20, 9);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(12, -5);
+      ctx.lineTo(24, -24);
+      ctx.lineTo(31, -20);
+      ctx.lineTo(19, 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(29, -21, 9, 5.5, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2563eb";
+      roundRect(ctx, -5, -21, 11, 13, 4);
+      ctx.fill();
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(1, -26, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.quadraticCurveTo(-28, -32 + flap, 10, -24 + flap * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+      drawParticles();
     }
 
     function drawRopeItem(x, y, pulse) {
@@ -2045,7 +3460,7 @@
       ctx.fillRect(-5, 5 + step * 0.5, 4, 10);
       ctx.fillRect(1, 5 - step * 0.5, 4, 10);
 
-      ctx.fillStyle = "#2563eb";
+      ctx.fillStyle = hero.dashTimer > 0 ? "#38bdf8" : "#2563eb";
       roundRect(ctx, -7, -6, 14, 13, 4);
       ctx.fill();
 
@@ -2089,7 +3504,6 @@
         ctx.arc(3, -1, 7.5, 0, Math.PI * 2);
         ctx.arc(7, 1, 6, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#111827";
         ctx.beginPath();
         ctx.ellipse(-10, -1, 4.5, 3.5, -0.2, 0, Math.PI * 2);
@@ -2140,7 +3554,6 @@
         ctx.fillStyle = "#d97706";
         roundRect(ctx, -18, -8, 36, 19, 8);
         ctx.fill();
-
         ctx.beginPath();
         ctx.moveTo(10, -5);
         ctx.lineTo(20, -22);
@@ -2148,11 +3561,9 @@
         ctx.lineTo(17, 1);
         ctx.closePath();
         ctx.fill();
-
         ctx.beginPath();
         ctx.ellipse(25, -19, 8, 5, 0.3, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.strokeStyle = "#fef08a";
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -2189,76 +3600,6 @@
       ctx.restore();
     }
 
-    function drawFlyingAwayScene() {
-      drawSidequestScene();
-
-      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
-      ctx.fillRect(0, 0, W, H);
-
-      for (const c of flyClouds) {
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.scale(c.s, c.s);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.beginPath();
-        ctx.arc(-16, 0, 14, 0, Math.PI * 2);
-        ctx.arc(0, -5, 18, 0, Math.PI * 2);
-        ctx.arc(18, 0, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.translate(flyHorse.x, flyHorse.y);
-      ctx.rotate(-0.32);
-
-      const flap = Math.sin(flyHorse.wingPhase) * 16;
-
-      ctx.fillStyle = "#fef9c3";
-      ctx.beginPath();
-      ctx.moveTo(-4, -6);
-      ctx.quadraticCurveTo(-24, -36 - flap, 8, -28 - flap * 0.5);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(-24, 6, 12, 4);
-      ctx.fillRect(14, 6, 12, 4);
-
-      ctx.fillStyle = "#d97706";
-      roundRect(ctx, -20, -9, 40, 20, 9);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(12, -5);
-      ctx.lineTo(24, -24);
-      ctx.lineTo(31, -20);
-      ctx.lineTo(19, 2);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(29, -21, 9, 5.5, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#2563eb";
-      roundRect(ctx, -5, -21, 11, 13, 4);
-      ctx.fill();
-      ctx.fillStyle = "#fed7aa";
-      ctx.beginPath();
-      ctx.arc(1, -26, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(0, -4);
-      ctx.quadraticCurveTo(-28, -32 + flap, 10, -24 + flap * 0.5);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-    }
-
     function drawSceneryItem(item) {
       ctx.save();
       ctx.translate(item.x, item.y);
@@ -2271,7 +3612,6 @@
         ctx.lineTo(0, 4);
         ctx.closePath();
         ctx.fill();
-
         ctx.fillStyle = "#dc2626";
         ctx.beginPath();
         ctx.moveTo(-8, 5);
@@ -2291,7 +3631,6 @@
         ctx.fillRect(-2, 5, 2.5, 6);
         ctx.fillRect(3, 5, 2.5, 6);
         ctx.fillRect(7, 5, 2.5, 6);
-
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
         ctx.arc(-4, 0, 7, 0, Math.PI * 2);
@@ -2299,7 +3638,6 @@
         ctx.arc(8, 1, 6, 0, Math.PI * 2);
         ctx.arc(1, 3, 6.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#111827";
         ctx.beginPath();
         ctx.ellipse(-11, -1, 4.5, 3.5, -0.2, 0, Math.PI * 2);
@@ -2310,11 +3648,9 @@
         ctx.fillRect(-4, 6, 2.5, 9);
         ctx.fillRect(5, 6, 2.5, 9);
         ctx.fillRect(9, 6, 2.5, 9);
-
         ctx.fillStyle = "#92400e";
         roundRect(ctx, -11, -4, 22, 11, 5);
         ctx.fill();
-
         ctx.beginPath();
         ctx.moveTo(-8, -2);
         ctx.lineTo(-14, -12);
@@ -2322,34 +3658,23 @@
         ctx.lineTo(-4, -3);
         ctx.closePath();
         ctx.fill();
-
         ctx.beginPath();
         ctx.ellipse(-15, -11, 5, 3, 0.3, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = "#1c1917";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(11, -2);
-        ctx.lineTo(15, 7);
-        ctx.stroke();
       } else if (item.type === "cow") {
         ctx.fillStyle = "#374151";
         ctx.fillRect(-9, 6, 2.5, 8);
         ctx.fillRect(-4, 6, 2.5, 8);
         ctx.fillRect(5, 6, 2.5, 8);
         ctx.fillRect(9, 6, 2.5, 8);
-
         ctx.fillStyle = "#ffffff";
         roundRect(ctx, -11, -5, 22, 12, 4);
         ctx.fill();
-
         ctx.fillStyle = "#111827";
         ctx.beginPath();
         ctx.arc(-3, -1, 4, 0, Math.PI * 2);
         ctx.arc(5, 2, 3.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#ffffff";
         roundRect(ctx, -17, -6, 7, 7, 2);
         ctx.fill();
@@ -2364,11 +3689,9 @@
         ctx.lineTo(-4, 6);
         ctx.closePath();
         ctx.fill();
-
         ctx.fillStyle = "#b45309";
         roundRect(ctx, -7, -10, 14, 17, 3);
         ctx.fill();
-
         ctx.save();
         ctx.translate(0, -4);
         ctx.rotate(windmillAngle);
@@ -2389,19 +3712,15 @@
         ctx.lineTo(-40, -6);
         ctx.closePath();
         ctx.fill();
-
         ctx.fillStyle = "#f8fafc";
         ctx.fillRect(-10, -12, 20, 26);
         ctx.fillRect(-13, -2, 26, 16);
-
         ctx.fillStyle = "#dc2626";
         ctx.fillRect(-7, -22, 14, 10);
-
         ctx.fillStyle = "#fef08a";
         ctx.beginPath();
         ctx.arc(0, -18, 3.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(-16, 15, 32, 10);
         ctx.fillStyle = "#ffffff";
@@ -2416,7 +3735,6 @@
         ctx.lineTo(-40, -12);
         ctx.closePath();
         ctx.fill();
-
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
         ctx.moveTo(-7, 14);
@@ -2425,14 +3743,12 @@
         ctx.lineTo(-4, -22);
         ctx.closePath();
         ctx.fill();
-
         ctx.fillStyle = "#991b1b";
         ctx.fillRect(-6, -27, 12, 5);
         ctx.fillStyle = "#fef08a";
         ctx.beginPath();
         ctx.arc(0, -24, 3, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(-21, 15, 42, 10);
         ctx.fillStyle = "#ffffff";
@@ -2578,48 +3894,39 @@
     function drawCone(x, y, size) {
       ctx.save();
       ctx.translate(x, y);
-
       ctx.fillStyle = "#1f2937";
       roundRect(ctx, -size / 2, -size / 2, size, size, 6);
       ctx.fill();
-
       ctx.fillStyle = "#f97316";
       ctx.beginPath();
       ctx.arc(0, 0, size * 0.38, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(0, 0, size * 0.22, 0, Math.PI * 2);
       ctx.stroke();
-
       ctx.restore();
     }
 
     function drawCoin(c) {
       ctx.save();
       ctx.translate(c.x, c.y);
-
       const scaleX = Math.max(0.25, Math.abs(Math.cos(c.spin)));
       ctx.scale(scaleX, 1);
-
       ctx.fillStyle = "#f59e0b";
       ctx.beginPath();
       ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.fillStyle = "#fde047";
       ctx.beginPath();
       ctx.arc(0, 0, c.radius * 0.72, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.fillStyle = "#b45309";
       ctx.font = `bold ${Math.round(c.radius)}px sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("€", 0, 1);
-
       ctx.restore();
     }
 
@@ -2645,6 +3952,13 @@
     }
 
     function render() {
+      if (state === "BOSS_FIGHT" || state === "BOSS_INTRO" || state === "WIN" ||
+          (state === "PAUSED" && previousActiveState === "BOSS_FIGHT") ||
+          (state === "GAME_OVER" && deathContext === "BOSS")) {
+        drawBossArena();
+        return;
+      }
+
       if (state === "SIDEQUEST" || (state === "PAUSED" && previousActiveState === "SIDEQUEST")) {
         drawSidequestScene();
         drawParticles();
@@ -2653,27 +3967,19 @@
 
       if (state === "FLYING_AWAY") {
         drawFlyingAwayScene();
-        drawParticles();
         return;
       }
 
       drawEnvironment();
 
-      for (const c of coins) {
-        drawCoin(c);
-      }
+      for (const c of coins) drawCoin(c);
 
       for (const obs of obstacles) {
-        if (obs.type === "cone") {
-          drawCone(obs.x, obs.y, obs.width);
-        } else {
-          drawCar(obs.x, obs.y, obs.width, obs.height, obs.color, 0, false);
-        }
+        if (obs.type === "cone") drawCone(obs.x, obs.y, obs.width);
+        else drawCar(obs.x, obs.y, obs.width, obs.height, obs.color, 0, false);
       }
 
-      if (bigSheep) {
-        drawBigSheep(bigSheep);
-      }
+      if (bigSheep) drawBigSheep(bigSheep);
 
       drawCar(player.x, player.y, player.width, player.height, "#3b82f6", player.tilt, true);
       drawParticles();
@@ -2694,14 +4000,21 @@
     // =========================================================
     overlayBtn.addEventListener("click", () => {
       ensureAudio();
-      if (state === "START" || state === "WIN") {
+      if (state === "START") {
         resetWholeGame();
+      } else if (state === "WIN") {
+        if (isPracticeMode) startBossPractice();
+        else resetWholeGame();
       } else if (state === "PAUSED") {
         togglePause();
       } else if (state === "LEVEL_UP") {
         startLevel(level + 1, false);
+      } else if (state === "BOSS_INTRO") {
+        startBossFight();
       } else if (state === "GAME_OVER") {
-        if (score > 0 || levelCoins > 0) {
+        if (deathContext === "BOSS") {
+          startBossFight();
+        } else if (score > 0 || levelCoins > 0) {
           continueWithHalfPoints();
         } else {
           startLevel(level, true);
@@ -2709,29 +4022,50 @@
       }
     });
 
+    practiceBtn.addEventListener("click", () => {
+      ensureAudio();
+      startBossPractice();
+    });
+
     secondaryBtn.addEventListener("click", () => {
       ensureAudio();
       if (state === "PAUSED") {
-        startLevel(level, true);
+        if (previousActiveState === "BOSS_FIGHT") startBossFight();
+        else startLevel(level, true);
       } else if (state === "GAME_OVER") {
-        startLevel(level, true);
+        if (deathContext === "BOSS") resetWholeGame();
+        else startLevel(level, true);
       } else {
         resetWholeGame();
       }
+    });
+
+    btnDash.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      triggerHeroDash();
+    }, { passive: false });
+
+    btnDash.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      triggerHeroDash();
     });
 
     btnPause.addEventListener("touchstart", (e) => {
       e.preventDefault();
       e.stopPropagation();
       ensureAudio();
-      if (state === "PLAYING" || state === "SIDEQUEST" || state === "PAUSED") togglePause();
+      if (state === "PLAYING" || state === "SIDEQUEST" || state === "BOSS_FIGHT" || state === "PAUSED") togglePause();
     }, { passive: false });
 
     btnPause.addEventListener("mousedown", (e) => {
       e.preventDefault();
       e.stopPropagation();
       ensureAudio();
-      if (state === "PLAYING" || state === "SIDEQUEST" || state === "PAUSED") togglePause();
+      if (state === "PLAYING" || state === "SIDEQUEST" || state === "BOSS_FIGHT" || state === "PAUSED") togglePause();
     });
 
     btnSound.addEventListener("touchstart", (e) => {
@@ -2774,7 +4108,7 @@
       moveRight();
     });
 
-    // Puuteekraan: sõites reavahetus/pidurdus, lisaülesandes vaba jala liikumine
+    // Puuteekraan: sõites reavahetus/pidurdus, lisaülesandes ja bossivõitluses vaba liikumine
     let touchStartX = null;
     let swipedThisTouch = false;
 
@@ -2784,7 +4118,7 @@
       const t = e.touches[0];
       const rect = canvas.getBoundingClientRect();
 
-      if (state === "SIDEQUEST") {
+      if (state === "SIDEQUEST" || state === "BOSS_FIGHT") {
         joyActive = true;
         joyOriginX = t.clientX - rect.left;
         joyOriginY = t.clientY - rect.top;
@@ -2810,7 +4144,7 @@
       if (e.touches.length === 0) return;
       const t = e.touches[0];
 
-      if (state === "SIDEQUEST" && joyActive) {
+      if ((state === "SIDEQUEST" || state === "BOSS_FIGHT") && joyActive) {
         const rect = canvas.getBoundingClientRect();
         joyCurrX = t.clientX - rect.left;
         joyCurrY = t.clientY - rect.top;
@@ -2842,7 +4176,7 @@
     canvas.addEventListener("mousedown", (e) => {
       ensureAudio();
       const rect = canvas.getBoundingClientRect();
-      if (state === "SIDEQUEST") {
+      if (state === "SIDEQUEST" || state === "BOSS_FIGHT") {
         joyActive = true;
         joyOriginX = e.clientX - rect.left;
         joyOriginY = e.clientY - rect.top;
@@ -2854,7 +4188,7 @@
     });
 
     window.addEventListener("mousemove", (e) => {
-      if (state === "SIDEQUEST" && joyActive) {
+      if ((state === "SIDEQUEST" || state === "BOSS_FIGHT") && joyActive) {
         const rect = canvas.getBoundingClientRect();
         joyCurrX = e.clientX - rect.left;
         joyCurrY = e.clientY - rect.top;
@@ -2878,14 +4212,19 @@
         } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
           keyBraking = true;
         }
+      } else if (state === "BOSS_FIGHT") {
+        if (e.key === " " || e.key === "Shift") {
+          e.preventDefault();
+          triggerHeroDash();
+        }
       }
 
       if (e.key === "p" || e.key === "P" || e.key === "Escape") {
-        if (state === "PLAYING" || state === "SIDEQUEST" || state === "PAUSED") togglePause();
+        if (state === "PLAYING" || state === "SIDEQUEST" || state === "BOSS_FIGHT" || state === "PAUSED") togglePause();
       } else if (e.key === "m" || e.key === "M") {
         toggleSound();
       } else if (e.key === "Enter" || e.key === " ") {
-        if (state !== "PLAYING" && state !== "SIDEQUEST" && state !== "STOPPING_FOR_QUEST" && state !== "FLYING_AWAY") {
+        if (state !== "PLAYING" && state !== "SIDEQUEST" && state !== "BOSS_FIGHT" && state !== "STOPPING_FOR_QUEST" && state !== "FLYING_AWAY") {
           overlayBtn.click();
         }
       }
@@ -2899,7 +4238,7 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && (state === "PLAYING" || state === "SIDEQUEST")) {
+      if (document.hidden && (state === "PLAYING" || state === "SIDEQUEST" || state === "BOSS_FIGHT")) {
         togglePause();
       }
     });
